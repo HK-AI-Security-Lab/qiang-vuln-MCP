@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+
+# pytest / coverage / type checkers
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.pyright/
+.mypy_cache/
+.ruff_cache/
+
+# Pipeline outputs and local vector store (regenerated artifacts)
+data/output/
+data/qdrant_local/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

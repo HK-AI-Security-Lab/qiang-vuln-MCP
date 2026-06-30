@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dig"
+version = "0.1.0"
+description = "Offline vulnerability knowledge build pipeline: historical fragments + expert docs -> RAG / rules / case cards."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "dig" }]
+keywords = ["security", "rag", "vulnerability", "knowledge-base", "pipeline"]
+
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4.0"]
+fastembed = ["fastembed>=0.2"]
+qdrant = ["qdrant-client>=1.7"]
+dev = [
+    "pytest>=7.0",
+    "pypdf>=4.0",
+]
+
+[project.scripts]
+dig-pipeline = "pipeline.run_offline_pipeline:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "scripts"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.pyright]
+# Treat src/ as the source root when type-checking.
+extraPaths = ["src"]
