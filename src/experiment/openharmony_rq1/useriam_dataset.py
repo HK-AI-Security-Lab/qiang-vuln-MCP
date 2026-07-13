@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -193,6 +194,13 @@ def _validate_upstream_artifact_hashes(root: Path, provenance: dict[str, Any]) -
     }
     if set(recorded) != expected_keys:
         raise DatasetValidationError("provenance artifact_sha256 does not cover artifacts")
+    for relative_path, expected_digest in recorded.items():
+        artifact = root / "ground_truth_only" / relative_path
+        actual_digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        if actual_digest != expected_digest:
+            raise DatasetValidationError(
+                f"upstream artifact SHA-256 mismatch: {relative_path}"
+            )
 
 
 def validate_useriam_interface_token_dataset(root: str | Path) -> None:

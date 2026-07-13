@@ -5,9 +5,15 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SRC_ROOT = PROJECT_ROOT / "src"
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
 
 from experiment.openharmony_rq1.useriam_dataset import (
     DatasetValidationError,
@@ -16,7 +22,6 @@ from experiment.openharmony_rq1.useriam_dataset import (
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_ROOT = PROJECT_ROOT / "data" / "eval" / "openharmony_useriam_interface_token"
 
 
@@ -51,6 +56,16 @@ def test_dataset_declares_two_real_snapshots_and_eight_synthetic_variants(datase
         "oh-useriam-ipc-s08",
     }
     assert len(dataset.ground_truth) == len(dataset.cases) == 10
+
+
+def test_manifest_defines_dataset_acceptance_criteria(dataset) -> None:
+    assert dataset.manifest["acceptance_criteria"] == [
+        "both real samples are pinned to the documented upstream patch pair",
+        "exactly eight local synthetic variants cover the documented gate behaviors",
+        "agent-visible inputs contain no labels, target commits, issue identifier, or patch subject",
+        "every preserved upstream artifact has a recorded SHA-256 digest",
+        "all dataset contract tests pass",
+    ]
 
 
 def test_real_patch_pair_is_fixed_to_public_upstream_commits(dataset) -> None:
@@ -144,4 +159,17 @@ def test_validator_rejects_ground_truth_leak_in_agent_visible_tree(tmp_path: Pat
     )
 
     with pytest.raises(DatasetValidationError, match="agent-visible"):
+        validate_useriam_interface_token_dataset(copied_root)
+
+
+def test_validator_rejects_tampered_upstream_artifact(tmp_path: Path) -> None:
+    copied_root = tmp_path / DATASET_ROOT.name
+    shutil.copytree(DATASET_ROOT, copied_root)
+    patch_path = copied_root / "ground_truth_only" / "upstream_artifacts" / "f599649d.patch"
+    patch_path.write_text(
+        patch_path.read_text(encoding="utf-8") + "\nlocal alteration\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="SHA-256"):
         validate_useriam_interface_token_dataset(copied_root)

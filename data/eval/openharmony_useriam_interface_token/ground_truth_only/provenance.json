@@ -1,0 +1,41 @@
+{
+  "repository": {
+    "url": "https://github.com/openharmony/useriam_auth_executor_mgr",
+    "gitee_url": "https://gitee.com/openharmony/useriam_auth_executor_mgr.git",
+    "license": "Apache-2.0"
+  },
+  "real_patch_pair": {
+    "before_commit": "664eec570e797e20ebed78deb5543c2851a05492",
+    "after_commit": "f599649d62ae7dfc99863c4a48df7023a00ce0fe",
+    "after_subject": "fix interface secure",
+    "target_path": "frameworks/kitsimpl/src/query_callback_stub.cpp"
+  },
+  "source_urls": {
+    "before_source": "https://raw.githubusercontent.com/openharmony/useriam_auth_executor_mgr/664eec570e797e20ebed78deb5543c2851a05492/frameworks/kitsimpl/src/query_callback_stub.cpp",
+    "after_source": "https://raw.githubusercontent.com/openharmony/useriam_auth_executor_mgr/f599649d62ae7dfc99863c4a48df7023a00ce0fe/frameworks/kitsimpl/src/query_callback_stub.cpp",
+    "patch": "https://github.com/openharmony/useriam_auth_executor_mgr/commit/f599649d62ae7dfc99863c4a48df7023a00ce0fe.patch",
+    "public_issue": "https://gitee.com/openharmony/useriam_auth_executor_mgr/issues/I4WQO1",
+    "ipc_api_documentation": "https://raw.githubusercontent.com/openharmony/communication_ipc/06eb471c7f09841b97b7293fe0fed55f853be0a6/README_zh.md",
+    "build_config": "https://raw.githubusercontent.com/openharmony/useriam_auth_executor_mgr/f599649d62ae7dfc99863c4a48df7023a00ce0fe/auth_executor_mgr.gni",
+    "bundle_config": "https://raw.githubusercontent.com/openharmony/useriam_auth_executor_mgr/f599649d62ae7dfc99863c4a48df7023a00ce0fe/bundle.json"
+  },
+  "upstream_git_blob_ids": {
+    "auth_executor_mgr.gni": "284ff75ff9f02f954b7538a3bd92d40435ba1697",
+    "bundle.json": "7e866c8fb6f9907e11515f5cd3d09580c6b795a2"
+  },
+  "artifact_sha256": {
+    "upstream_artifacts/auth_executor_mgr.gni": "f5dd5b824fbddcfa33840efab95ef4d751c06aaff1057229d8a708fdea3498c4",
+    "upstream_artifacts/bundle.json": "00f675a76e9de0f314811111ef6073063b49a0d828f133ff605f0da2ef45f690",
+    "upstream_artifacts/communication_ipc_README_zh.md": "5c2951c61b73d1cb77c191aaa233460d1cdd7e43c4313da06fac43abcfadd13c",
+    "upstream_artifacts/f599649d.patch": "fea807a69fd27551db9700e78e53479191c532c43400ae182e95406209536bfa",
+    "upstream_artifacts/issue_I4WQO1.json": "09779d65f3ae6a715c5e204763f11bef02b4bcbdd1515e5e17bd28601dd42bb0",
+    "upstream_artifacts/query_callback_stub_after.cpp": "9d0f6a3254106fd38f1f010e5917305217d5b18e32f46a48a9da851fe3bad106",
+    "upstream_artifacts/query_callback_stub_before.cpp": "fce89a25d2c20ff30a9a5dc7e52191ff26d80821bcefe71d919bdc257a83508c"
+  },
+  "recording_policy": {
+    "agent_visible": "No labels, commits, issue identifiers, patch filenames, or expected evidence.",
+    "knowledge_visible": "General IPC invariant only; excludes target patch and issue metadata.",
+    "ground_truth_only": "Contains labels and all patch-pair provenance.",
+    "issue_preservation": "Stores metadata and a safety-relevant summary, not device-targeting demonstration content."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "source_url": "https://gitee.com/openharmony/useriam_auth_executor_mgr/issues/I4WQO1",
+  "issue_id": "I4WQO1",
+  "title": "query_callback_stub.cpp missing InterfaceToken validation",
+  "repository": "openharmony/useriam_auth_executor_mgr",
+  "status": "closed",
+  "created_at": "2022-03-07T20:49:00+08:00",
+  "target_path": "frameworks/kitsimpl/src/query_callback_stub.cpp",
+  "safety_relevant_summary": "The public report identifies missing InterfaceToken validation in the request entry point and recommends rejecting a descriptor mismatch before request dispatch.",
+  "preservation_note": "This metadata record deliberately omits public device-targeting demonstration material. The upstream URL remains the canonical source."
+}
