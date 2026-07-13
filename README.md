@@ -10,26 +10,87 @@
 
 ## 架构一览
 
-两条输入流水线，在写入层（D）汇合：
+当前实现：
+A1 将本地历史碎片转为模式库，A2 将本地专家文档转为规则、案例和 RAG；`a1`、`a2`、`both` 分别运行两条或合并两条管线。
 
-```
-A1 历史碎片            B1 线索提取   B2 模式聚类   B3 模式库生成
-fragments.jsonl  ->  ClueCard   ->  GenericPattern -> DangerPatternEntry
-                                                          \  (描述/规则/判例视角)
-                                                           \
-A2 专家文档            C1 语义切片   C2 分类                          D1/D2/D3
-md / pdf        ->  SemanticChunk -> constraint/principle/case/process
-                                          |          |          |
-                                       C3 规则    C4 案例卡   C5 向量
-                                       StructuredRule  VulnCaseCard  VectorRecord
-                                          \          |          /
-                                           \        |         /
-                                            D1 RAG  D2 规则  D3 判例
+当前输入仅支持本地 `jsonl`、`md` 和 `pdf`。不支持 Wiki/GitHub/Issue URL 在线抓取，也不抽取图片或视频内容。
+
+### 为回答 RQ1–RQ7，现有节点如何修改
+
+不是推倒 A1、A2、D、broker 和 dry-run，而是改变它们的边界：
+
+1. **A1**：`HistoricalFragment → ClueCard → GenericPattern` 改为 `HistoricalFragment → CanonicalKnowledgeCard → ClueCard / GenericPattern`。`GenericPattern` 只能是派生结果，不能替代原始片段。
+2. **A2**：`SemanticChunk → 分类 → Rule/Case/Vector` 改为 `SemanticChunk → 分类 → CanonicalKnowledgeCard → Rule/Case/Vector/DecisionPoint/ExpertTrace`。一张卡允许多标签和多个投影。
+3. **A1/A2 汇合点**：从 D 写入层前移到 `CanonicalKnowledgeCard`。每张卡必须保留 `source_id`、原文 `span`、`source_type`、适用条件、失效条件、所需证据和父 ID。
+4. **D 层**：保留 RAG、规则、案例；新增原文快照库、DecisionPoint、ExpertTrace 和 CoverageGraph。所有投影都回指知识卡和原始来源。
+5. **broker**：从 `observation → DecisionPoint` 升级为 `AgentState → KnowledgeRouter`；broker 成为 Router 的 DecisionPoint 子检索器。
+6. **dry-run**：从单一审计计划升级为多假设控制器，维护 `K` 个候选及其 `path_condition`、所需证据和淘汰状态。
+7. **Harness 后**：新增 ProcessTrace 和 Evaluator，记录并评估“检索 → 采用 → 假设 → 动作 → 证据 → 结论”。
+
+```mermaid
+flowchart LR
+    source["A0 SourceSnapshot: URL或本地文件、版本、时间、原文、附件"]
+    fragment["A1 HistoricalFragment"]
+    document["A2 ExpertDocument"]
+    chunk["B SemanticChunk"]
+    card["C CanonicalKnowledgeCard"]
+    raw["RawStore"]
+    projection["D 知识投影"]
+    rag["RAG"]
+    rules["Rules"]
+    cases["Cases"]
+    decisions["DecisionPoints"]
+    expertTrace["ExpertTrace"]
+    state["AgentState: 阶段、模块、版本、候选、证据缺口"]
+    router["KnowledgeRouter"]
+    policy["HypothesisPolicy"]
+    harness["AgentHarness"]
+    processTrace["ProcessTrace"]
+    coverage["EvaluatorAndCoverageGraph"]
+
+    source --> raw
+    source --> fragment
+    source --> document
+    document --> chunk
+    fragment --> card
+    chunk --> card
+    card --> raw
+    card --> projection
+    projection --> rag
+    projection --> rules
+    projection --> cases
+    projection --> decisions
+    projection --> expertTrace
+    rag --> router
+    rules --> router
+    cases --> router
+    decisions --> router
+    expertTrace --> router
+    state --> router
+    router --> policy
+    policy --> harness
+    harness --> processTrace
+    processTrace --> coverage
+    card --> coverage
 ```
 
-- `mode=a1`：只跑左侧（历史经验模式）
-- `mode=a2`：只跑右侧（规则 + 判例 + 向量）
-- `mode=both`（默认）：两条线都跑，在 D 层融合
+`CanonicalKnowledgeCard` 最小字段：
+
+```text
+knowledge_id, source_id, source_span, source_type, statement,
+subsystem, version, applicability, invalid_when,
+evidence_required, recommended_actions, parent_ids
+```
+
+RQ 对应关系：
+
+- RQ1：A0 的 `source_type` 加 ProcessTrace/Evaluator，做来源消融。
+- RQ2：按知识投影类型开关，做规则、案例、轨迹、负面经验消融。
+- RQ3：KnowledgeRouter 按 AgentState 路由，并测 `Recall@k` 和下游效果。
+- RQ4：HypothesisPolicy 实现“专家硬门控 + Agent 自主探索”。
+- RQ5：Harness 同时保留 `K` 个假设；`path_condition` 是前置条件、分支谓词、代码事实和所需证据组成的决策边。
+- RQ6：知识卡、RawStore 和 ProcessTrace 做逐跳溯源与字段存活检查。
+- RQ7：CoverageGraph 记录“漏洞子类 → path_condition → 证据”，量化遗漏。
 
 当前最小下游验证链路：
 
@@ -39,7 +100,7 @@ md / pdf        ->  SemanticChunk -> constraint/principle/case/process
                                   +-> recommended_actions / evidence_required
 ```
 
-该链路全程离线、确定性，不调用真实分析工具或 LLM。
+该链路全程离线、确定性，不调用真实分析工具或 LLM；A0、K0、E、F、G 中除已有 DecisionPoint/broker/dry-run 外，其余均为待建设能力。
 
 ## 仓库结构
 
@@ -67,7 +128,6 @@ dig/
     run_agent_demo.py           # Case1(无KB) vs Case2(有KB) 验证 demo
     qdrant_local_demo.py        # 本地/远程 Qdrant index/upsert/query/bench
     demo_rag_query.py           # 文件级 RAG 检索（不走 DB）
-    generate_demo_pdf.py        # 生成 demo PDF
   data/
     input/           # 原始输入（fragments / expert_docs，含 openharmony 语料）
     eval/            # CVE / broker / Agent dry-run 评估数据集

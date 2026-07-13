@@ -37,7 +37,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "scripts"]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
 
 [tool.pyright]
 # Treat src/ as the source root when type-checking.

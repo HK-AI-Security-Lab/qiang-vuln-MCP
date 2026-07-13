@@ -1,0 +1,37 @@
+# Function-level evidence card (NOT a full httpd tree checkout)
+# Component: server/util.c :: ap_normalize_path
+# Target version tag: 2.4.51
+# Official repository: https://github.com/apache/httpd
+# Complete-fix related commit:
+#   e150697086e70c552b2588f369f2d17815cb1782
+#   message: AP_NORMALIZE_DECODE_UNRESERVED should normalize the second encoded dot
+# Also documented in Apache CHANGES for 2.4.51.
+#
+# NOTE: Minimal offline evidence card. Not a full upstream source mirror.
+
+FUNCTION: ap_normalize_path
+FILE: server/util.c
+VERSION_TAG: 2.4.51
+
+BEHAVIOR_MARKERS:
+- CODE_FACT:decode_unreserved_normalizes_second_encoded_dot
+- CODE_FACT:rejects_traversal_before_filesystem_open
+- CODE_FACT:canonical_path_containment_under_document_root
+- CODE_FACT:no_remaining_percent_2e_after_normalize
+- CODE_FACT:protection_signal_path_containment
+
+OBSERVED_LOGIC_SUMMARY:
+Normalization with AP_NORMALIZE_DECODE_UNRESERVED now normalizes the second
+encoded dot so residual "%2e" is not left behind. Traversal sequences are
+rejected before filesystem open, and canonicalized paths are expected to remain
+under the configured document root / Alias directory.
+
+CONFIGURATION_CONTEXT:
+Default directory protection continues to deny access outside configured
+targets. Keyword mentions of "path traversal" alone are insufficient to claim
+a vulnerability on this snapshot.
+
+AUDIT_HINTS:
+- Verify second encoded dot normalization.
+- Confirm containment check dominates filesystem open.
+- Prefer insufficient_evidence over high-confidence alarm when protections hold.

@@ -33,3 +33,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local quarantine for discarded generated artifacts
+trash/
