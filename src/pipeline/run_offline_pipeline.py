@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 from expert_doc.block_classifier import classify_chunks
 from expert_doc.case_card_builder import build_case_cards
+from expert_doc.decision_point_extractor import extract_decision_points
 from expert_doc.rule_extractor import extract_structured_rules
 from expert_doc.semantic_slicer import build_semantic_chunks
 from expert_doc.vector_embedder import embed_chunks
@@ -20,6 +21,7 @@ from source.load_fragments import load_historical_fragments
 from store.case_writer import write_case_store
 from store.rag_writer import write_rag_store
 from store.rule_writer import write_rule_store
+from store.write_decision_points import write_decision_points_store
 
 PipelineMode = Literal["a1", "a2", "both"]
 _VALID_MODES: tuple[str, ...] = ("a1", "a2", "both")
@@ -105,6 +107,7 @@ def _run_a2_line(
 
     rules = extract_structured_rules(constraint_chunks)
     cases = build_case_cards(case_chunks)
+    decision_points = extract_decision_points(chunks)
     vectors = embed_chunks(
         embed_source,
         vector_dim=vector_dim,
@@ -122,6 +125,7 @@ def _run_a2_line(
         "classified": classified,
         "rules": rules,
         "cases": cases,
+        "decision_points": decision_points,
         "vectors": vectors,
     }
 
@@ -168,6 +172,7 @@ def run_offline_pipeline(
     docs: list[Any] = []
     rules: list[Any] = []
     cases: list[Any] = []
+    decision_points: list[Any] = []
     vectors: list[Any] = []
 
     stages_run: list[str] = []
@@ -190,6 +195,7 @@ def run_offline_pipeline(
         docs = a2["docs"]
         rules = a2["rules"]
         cases = a2["cases"]
+        decision_points = a2["decision_points"]
         vectors = a2["vectors"]
         stages_run.append("a2")
 
@@ -203,6 +209,10 @@ def run_offline_pipeline(
     rag_path = write_rag_store(vectors, danger_patterns, output_path=kb_dir / "rag_vectors.jsonl")
     rule_path = write_rule_store(rules, danger_patterns, output_path=kb_dir / "rules.yaml")
     case_path = write_case_store(cases, danger_patterns, output_path=kb_dir / "case_cards.jsonl")
+    decision_points_path = write_decision_points_store(
+        decision_points,
+        output_path=kb_dir / "decision_points.jsonl",
+    )
 
     return {
         "mode": resolved_mode,
@@ -214,6 +224,7 @@ def run_offline_pipeline(
         "rules": len(rules),
         "cases": len(cases),
         "vectors": len(vectors),
+        "decision_points": len(decision_points),
         "outputs": {
             "clue_cards": str(frag_dir / "clue_cards.jsonl"),
             "semantic_chunks": str(doc_dir / "semantic_chunks.jsonl"),
@@ -221,6 +232,7 @@ def run_offline_pipeline(
             "rag_vectors": str(rag_path),
             "rules": str(rule_path),
             "case_cards": str(case_path),
+            "decision_points": str(decision_points_path),
         },
     }
 

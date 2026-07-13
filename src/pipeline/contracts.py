@@ -97,6 +97,21 @@ class VectorRecord:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass
+class DecisionPoint:
+    id: str
+    source_refs: list[str] = field(default_factory=list)
+    subsystem: str = ""
+    vuln_type: str = ""
+    trigger_observation: str = ""
+    hypothesis: str = ""
+    recommended_actions: list[dict[str, str]] = field(default_factory=list)
+    evidence_required: list[str] = field(default_factory=list)
+    deprioritize_when: list[str] = field(default_factory=list)
+    confidence: float = 0.0
+    cve_id: str = ""
+
+
 _LEGACY_FIELD_ALIASES: dict[str, dict[str, str]] = {
     "HistoricalFragment": {
         "id": "fragment_id",
@@ -122,6 +137,10 @@ _LEGACY_FIELD_ALIASES: dict[str, dict[str, str]] = {
         "id": "vector_id",
         "meta": "metadata",
         "vector": "embedding",
+    },
+    "DecisionPoint": {
+        "decision_id": "id",
+        "source_ref": "source_refs",
     },
 }
 
@@ -165,6 +184,7 @@ __all__ = [
     "StructuredRule",
     "VulnCaseCard",
     "VectorRecord",
+    "DecisionPoint",
     "load_legacy_record",
 ]
 
