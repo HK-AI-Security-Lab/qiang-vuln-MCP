@@ -7,6 +7,11 @@ from pathlib import Path
 
 import pytest
 
+pytest.skip(
+    "PENDING: legacy OpenHarmony RQ1 experiment awaits the knowledge MCP harness framework",
+    allow_module_level=True,
+)
+
 from experiment.openharmony_rq1.load import OpenHarmonyRQ1Dataset
 from experiment.openharmony_rq1.runner import run_condition, run_smoke
 from experiment.openharmony_rq1.schema import CONDITIONS, TRACE_REQUIRED_FIELDS, validate_trace
