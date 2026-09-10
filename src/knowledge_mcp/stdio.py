@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from code_knowledge import CodeGraph, CodeGraphStore
+from code_knowledge.legacy import CodeGraph, CodeGraphStore
 from knowledge.store import CanonicalStore
 from .service import CapabilityContext, KnowledgeMcpService
 
@@ -77,6 +77,11 @@ def parse_cli_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--code-graph-path", type=Path)
     parser.add_argument("--context", action="append", type=_parse_context_spec, default=[])
     parser.add_argument("--active-context", type=_parse_active_context, required=True)
+    parser.add_argument(
+        "--enable-legacy-cards",
+        action="store_true",
+        help="Explicitly enable the stopped Knowledge Card MCP for historical experiments.",
+    )
     return parser.parse_args(argv)
 
 
@@ -171,6 +176,11 @@ def run_stdio(
 
 def main(argv: Sequence[str] | None = None) -> None:
     config = parse_cli_args(argv)
+    if not config.enable_legacy_cards:
+        raise SystemExit(
+            "Legacy Knowledge Card MCP is stopped. Use dig-knowledge-mcp for the "
+            "hierarchical document MCP, or pass --enable-legacy-cards only for a historical experiment."
+        )
     service = build_service(config)
     run_stdio(service, resolve_active_context(config, service))
 

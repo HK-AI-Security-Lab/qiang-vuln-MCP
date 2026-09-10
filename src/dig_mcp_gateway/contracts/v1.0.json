@@ -1,0 +1,310 @@
+{
+  "error": {
+    "codes": [
+      "invalid_input",
+      "provider_failure",
+      "internal_error",
+      "mcp_tool_error"
+    ],
+    "required_fields": [
+      "protocol_version",
+      "code",
+      "message"
+    ]
+  },
+  "evidence": {
+    "id_prefixes": [
+      "ev_",
+      "doc_ev_"
+    ],
+    "required_fields": [
+      "schema_version",
+      "evidence_id",
+      "kind",
+      "summary",
+      "locations",
+      "data",
+      "provenance"
+    ]
+  },
+  "packages": {
+    "dig-document-knowledge-mcp": "1.0.0",
+    "dig-mcp-gateway": "1.0.0",
+    "dig-security-code-mcp": "1.0.0"
+  },
+  "protocols": {
+    "error": "1.0",
+    "evidence": "1.0",
+    "tool_result": "1.0"
+  },
+  "release_status": "frozen",
+  "schema_version": "1.0",
+  "servers": {
+    "dig-document-knowledge-mcp": {
+      "error_codes": [
+        "invalid_input"
+      ],
+      "tools": [
+        {
+          "description": "Search architecture, security, installation, and versioned documents; returns previews and section IDs.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "top_k": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "version_hint": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "name": "search_documents"
+        },
+        {
+          "description": "Read one relevant parent document section with bounded pagination.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_chars": {
+                "maximum": 24000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "offset": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "section_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "section_id"
+            ],
+            "type": "object"
+          },
+          "name": "read_document_section"
+        },
+        {
+          "description": "List the section hierarchy for one document.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "document_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_id"
+            ],
+            "type": "object"
+          },
+          "name": "get_document_outline"
+        }
+      ]
+    },
+    "dig-security-code-mcp": {
+      "error_codes": [
+        "invalid_input",
+        "provider_failure",
+        "internal_error"
+      ],
+      "tools": [
+        {
+          "description": "Find code symbols by pattern and optional repository-relative path.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_depth": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_results": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pattern": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "name": "find_symbols"
+        },
+        {
+          "description": "Read bounded static-analysis evidence for one symbol.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_depth": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_results": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "read_symbol"
+        },
+        {
+          "description": "Inspect callers or callees of a symbol.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "enum": [
+                  "forward",
+                  "reverse"
+                ],
+                "type": "string"
+              },
+              "max_depth": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_results": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "get_call_graph"
+        },
+        {
+          "description": "Inspect ordered control-flow evidence for a symbol.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_depth": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_results": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "symbol": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "type": "object"
+          },
+          "name": "get_control_flow"
+        },
+        {
+          "description": "Inspect bounded source-to-sink data-flow evidence.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_depth": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_results": {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sink": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "sink"
+            ],
+            "type": "object"
+          },
+          "name": "get_data_flow"
+        },
+        {
+          "description": "Read one previously observed code evidence item by ID.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidence_id"
+            ],
+            "type": "object"
+          },
+          "name": "get_evidence"
+        },
+        {
+          "description": "Read immutable code-index provenance.",
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {},
+            "type": "object"
+          },
+          "name": "get_index_manifest"
+        }
+      ]
+    }
+  },
+  "tool_result": {
+    "invariants": [
+      "ok=true requires error=null",
+      "ok=false requires result=null and a structured error"
+    ],
+    "required_fields": [
+      "protocol_version",
+      "ok",
+      "tool",
+      "result",
+      "error"
+    ]
+  }
+}

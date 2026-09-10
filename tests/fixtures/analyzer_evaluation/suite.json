@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "name": "phase5-offline-analyzer-baseline",
+  "cases": [
+    {
+      "case_id": "semgrep-rule-matches",
+      "repository": "repository",
+      "artifact": "semgrep.sarif",
+      "format": "sarif",
+      "service": "semgrep",
+      "expected": [
+        {"service": "semgrep", "kind": "rule_match", "rule_id": "python.lang.security.audit.sql-injection", "path": "app.py", "start_line": 8},
+        {"service": "semgrep", "kind": "rule_match", "rule_id": "python.lang.security.audit.hardcoded-secret", "path": "app.py", "start_line": 2}
+      ]
+    },
+    {
+      "case_id": "codeql-data-flow",
+      "repository": "repository",
+      "artifact": "codeql.sarif",
+      "format": "sarif",
+      "service": "codeql",
+      "expected": [
+        {"service": "codeql", "kind": "data_flow", "rule_id": "py/sql-injection", "path": "app.py", "start_line": 9}
+      ]
+    },
+    {
+      "case_id": "scip-symbol-occurrences",
+      "repository": "repository",
+      "artifact": "scip.json",
+      "format": "scip-json",
+      "service": "repo_index",
+      "expected": [
+        {"service": "repo_index", "kind": "symbol_occurrence", "symbol": "fixture util/normalize_token().", "path": "util.py", "start_line": 1},
+        {"service": "repo_index", "kind": "symbol_occurrence", "symbol": "fixture util/normalize_token().(token)", "path": "util.py", "start_line": 1}
+      ]
+    },
+    {
+      "case_id": "clean-negative",
+      "repository": "repository",
+      "artifact": "empty.sarif",
+      "format": "sarif",
+      "service": "semgrep",
+      "expected": []
+    }
+  ]
+}

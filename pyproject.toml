@@ -1,47 +1,43 @@
+# DIG development workspace
+#
+# This file is local-dev metadata. It is not a fourth release package.
+# Install the three distributions from packages/ (or dist/*.whl).
+# pytest uses pythonpath = src; you do not need `pip install .`.
+
 [build-system]
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dig"
-version = "0.1.0"
-description = "Offline vulnerability knowledge build pipeline: historical fragments + expert docs -> RAG / rules / case cards."
+name = "dig-dev"
+version = "0.0.0"
+description = "DIG monorepo development environment. Not a release distribution."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "dig" }]
-keywords = ["security", "rag", "vulnerability", "knowledge-base", "pipeline"]
-
+keywords = ["development", "mcp"]
+classifiers = ["Private :: Do Not Upload"]
 dependencies = [
     "PyYAML>=6.0",
+    "pypdf>=4.0,<7",
 ]
 
 [project.optional-dependencies]
-pdf = ["pypdf>=4.0"]
-fastembed = ["fastembed>=0.2"]
-qdrant = ["qdrant-client>=1.7"]
-mcp = ["mcp==1.28.1; python_version >= '3.10'"]
 dev = [
     "pytest>=7.0",
     "pypdf>=4.0",
-    "mcp==1.28.1; python_version >= '3.10'",
+    "mcp==1.28.1",
 ]
 
-[project.scripts]
-dig-pipeline = "pipeline.run_offline_pipeline:main"
-dig-knowledge-mcp = "knowledge_mcp.stdio:main"
-
 [tool.setuptools]
-package-dir = { "" = "src" }
-
-[tool.setuptools.packages.find]
-where = ["src"]
+packages = []
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "scripts"]
 testpaths = ["tests"]
 addopts = "-q --import-mode=importlib"
+cache_dir = ".artifacts/pytest-cache"
 
 [tool.pyright]
-# Treat src/ as the source root when type-checking.
 extraPaths = ["src"]

@@ -159,9 +159,9 @@ def _evaluate_observation(
 
 
 def evaluate_offline_broker(
-    observations_path: str | Path = "data/eval/broker_observations/observations.jsonl",
+    observations_path: str | Path = "tests/fixtures/legacy/eval/broker_observations/observations.jsonl",
     decision_point_paths: Iterable[str | Path] | None = None,
-    output_root: str | Path = "data/output/eval_offline_broker",
+    output_root: str | Path = ".artifacts/legacy/eval_offline_broker",
 ) -> dict[str, Any]:
     observations_path = Path(observations_path)
     output_root = Path(output_root)
@@ -304,7 +304,7 @@ def build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate the offline broker stub over observations.")
     parser.add_argument(
         "--observations-path",
-        default="data/eval/broker_observations/observations.jsonl",
+        default="tests/fixtures/legacy/eval/broker_observations/observations.jsonl",
     )
     parser.add_argument(
         "--decision-point-paths",
@@ -313,7 +313,7 @@ def build_cli() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--output-root",
-        default="data/output/eval_offline_broker",
+        default=".artifacts/legacy/eval_offline_broker",
     )
     return parser
 

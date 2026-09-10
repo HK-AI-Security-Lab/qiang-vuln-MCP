@@ -42,7 +42,7 @@ def main() -> None:
     parser.add_argument("--query", required=True, help="Natural language query")
     parser.add_argument(
         "--rag-path",
-        default="data/output/demo_web/kb/rag_vectors.jsonl",
+        default=".artifacts/legacy/demo_web/kb/rag_vectors.jsonl",
         help="Path to rag_vectors.jsonl",
     )
     parser.add_argument("--top-k", type=int, default=5, help="Top-k results")

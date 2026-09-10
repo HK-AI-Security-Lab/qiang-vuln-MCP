@@ -14,7 +14,7 @@ SRC_ROOT = ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from code_knowledge import (
+from code_knowledge.legacy import (
     GitCommandRunner,
     ReadOnlyCheckoutError,
     SubprocessGitCommandRunner,

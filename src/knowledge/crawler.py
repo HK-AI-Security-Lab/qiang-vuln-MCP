@@ -9,7 +9,7 @@ import time
 from typing import Callable, Iterable, List, Mapping, Optional, Set, Tuple
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlsplit, urlunsplit
 
-from .contracts import CrawlPolicy, CrawlResult, FetchResponse, SourceSnapshot
+from .document_contracts import CrawlPolicy, CrawlResult, FetchResponse, SourceSnapshot
 
 
 Fetcher = Callable[..., FetchResponse]

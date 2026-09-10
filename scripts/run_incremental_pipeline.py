@@ -9,7 +9,8 @@ from run_pipeline_entry import run_entry
 
 
 def build_cli() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run offline pipeline and incremental upsert to Qdrant.")
+    parser = argparse.ArgumentParser(description="Run the stopped legacy card/RAG + Qdrant pipeline explicitly.")
+    parser.add_argument("--enable-legacy-cards", action="store_true")
     parser.add_argument("--mode", choices=["a1", "a2", "both"], default="both")
     parser.add_argument("--fragments-path", default=None)
     parser.add_argument("--docs-path", default=None)
@@ -18,7 +19,7 @@ def build_cli() -> argparse.ArgumentParser:
     parser.add_argument("--embedding-model", default="BAAI/bge-small-en-v1.5")
     parser.add_argument("--vector-dim", type=int, default=8)
 
-    parser.add_argument("--db-path", default="data/qdrant_local")
+    parser.add_argument("--db-path", default=".artifacts/legacy/qdrant_local")
     parser.add_argument("--collection", default="vuln_knowledge_demo")
     parser.add_argument("--manifest-path", default=None)
     parser.add_argument("--url", default=None)
@@ -27,7 +28,10 @@ def build_cli() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    args = build_cli().parse_args()
+    parser = build_cli()
+    args = parser.parse_args()
+    if not args.enable_legacy_cards:
+        parser.error("legacy card/RAG pipeline is stopped; pass --enable-legacy-cards explicitly")
     pipeline_result = run_entry(
         mode=args.mode,
         fragments_path=args.fragments_path,

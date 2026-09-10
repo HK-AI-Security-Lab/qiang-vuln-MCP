@@ -29,7 +29,7 @@ def sample_doc() -> dict:
     return {
         "doc_id": "doc-001",
         "title": "Secure Coding Guide",
-        "path": "data/input/expert_docs/secure.md",
+        "path": "tests/fixtures/legacy/input/expert_docs/secure.md",
         "content": (
             "# Input Validation\n"
             "All external input must be validated before sink.\n\n"

@@ -174,9 +174,9 @@ def _failure_attribution(per_observation: list[dict[str, Any]]) -> dict[str, Any
 
 
 def evaluate_offline_broker_mutation(
-    observations_path: str | Path = "data/eval/broker_mutation_observations/observations.jsonl",
+    observations_path: str | Path = "tests/fixtures/legacy/eval/broker_mutation_observations/observations.jsonl",
     decision_point_paths: Iterable[str | Path] | None = None,
-    output_root: str | Path = "data/output/eval_offline_broker_mutation",
+    output_root: str | Path = ".artifacts/legacy/eval_offline_broker_mutation",
 ) -> dict[str, Any]:
     observations_path = Path(observations_path)
     output_root = Path(output_root)
@@ -368,7 +368,7 @@ def build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate offline broker robustness under mutation.")
     parser.add_argument(
         "--observations-path",
-        default="data/eval/broker_mutation_observations/observations.jsonl",
+        default="tests/fixtures/legacy/eval/broker_mutation_observations/observations.jsonl",
     )
     parser.add_argument(
         "--decision-point-paths",
@@ -377,7 +377,7 @@ def build_cli() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--output-root",
-        default="data/output/eval_offline_broker_mutation",
+        default=".artifacts/legacy/eval_offline_broker_mutation",
     )
     return parser
 

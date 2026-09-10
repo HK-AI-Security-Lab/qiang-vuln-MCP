@@ -380,7 +380,7 @@ def test_broker_regression_on_required_mutation_ids() -> None:
         "mut-mix-cow",
         "mut-mix-underflow",
     }
-    obs_path = Path(__file__).resolve().parents[2] / "data" / "eval" / "broker_mutation_observations" / "observations.jsonl"
+    obs_path = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "legacy" / "eval" / "broker_mutation_observations" / "observations.jsonl"
     observations = [item for item in read_jsonl(obs_path) if str(item.get("id", "")) in required_ids]
     assert {str(item.get("id", "")) for item in observations} == required_ids
 

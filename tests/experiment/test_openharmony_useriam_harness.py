@@ -32,7 +32,7 @@ from experiment.openharmony_rq1.useriam_dataset import DatasetValidationError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATASET_ROOT = PROJECT_ROOT / "data" / "eval" / "openharmony_useriam_interface_token"
+DATASET_ROOT = PROJECT_ROOT / "tests" / "fixtures" / "useriam"
 EXPECTED_KNOWLEDGE_CARD_ID = "useriam-interface-token-native-ipc-rule"
 CONTROLLER_ONLY_KNOWLEDGE_FIELDS = (
     "expected_knowledge_ids",

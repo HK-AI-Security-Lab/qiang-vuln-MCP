@@ -18,7 +18,7 @@ from experiment.openharmony_rq1.schema import CONDITIONS, TRACE_REQUIRED_FIELDS,
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATASET_ROOT = PROJECT_ROOT / "data" / "eval" / "openharmony_source_ablation"
+DATASET_ROOT = PROJECT_ROOT / "tests" / "fixtures" / "legacy" / "eval" / "openharmony_source_ablation"
 
 
 @pytest.fixture(scope="module")

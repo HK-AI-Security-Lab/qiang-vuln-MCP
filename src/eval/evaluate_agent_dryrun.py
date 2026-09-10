@@ -215,9 +215,9 @@ def _write_plans(path: Path, plans: list[dict[str, Any]]) -> None:
 
 
 def evaluate_agent_dryrun(
-    cases_path: str | Path = "data/eval/agent_dryrun_cases/cases.jsonl",
+    cases_path: str | Path = "tests/fixtures/legacy/eval/agent_dryrun_cases/cases.jsonl",
     decision_point_paths: Iterable[str | Path] | None = None,
-    output_root: str | Path = "data/output/eval_agent_dryrun",
+    output_root: str | Path = ".artifacts/legacy/eval_agent_dryrun",
 ) -> dict[str, Any]:
     cases_path = Path(cases_path)
     output_root = Path(output_root)
@@ -367,7 +367,7 @@ def build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate deterministic Agent dry-run planning.")
     parser.add_argument(
         "--cases-path",
-        default="data/eval/agent_dryrun_cases/cases.jsonl",
+        default="tests/fixtures/legacy/eval/agent_dryrun_cases/cases.jsonl",
     )
     parser.add_argument(
         "--decision-point-paths",
@@ -376,7 +376,7 @@ def build_cli() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--output-root",
-        default="data/output/eval_agent_dryrun",
+        default=".artifacts/legacy/eval_agent_dryrun",
     )
     return parser
 

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "name": "manual-medium-review",
+  "base": "medium",
+  "services": {
+    "documents": {
+      "activation": "eager",
+      "topology": "embedded"
+    },
+    "joern": {
+      "activation": "per_stage",
+      "topology": "run-shared",
+      "required": false
+    }
+  }
+}

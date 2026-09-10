@@ -153,7 +153,7 @@ def run_offline_pipeline(
     if run_a2 and not resolved_docs_path:
         raise RuntimeError("A2 source expert docs input missing: docs_path is required")
 
-    root = output_root or output_dir or _cfg_value(cfg, "output_root", "output_dir", default="data/output")
+    root = output_root or output_dir or _cfg_value(cfg, "output_root", "output_dir", default=".artifacts/legacy")
     output_root_path = _to_path(root)
     frag_dir = _to_path(_cfg_value(cfg, "frag_output_dir", default=output_root_path / "frag"))
     doc_dir = _to_path(_cfg_value(cfg, "doc_output_dir", default=output_root_path / "doc"))
@@ -238,11 +238,16 @@ def run_offline_pipeline(
 
 
 def _build_cli() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run offline vulnerability knowledge pipeline.")
+    parser = argparse.ArgumentParser(description="Run the stopped legacy card/RAG pipeline explicitly.")
+    parser.add_argument(
+        "--enable-legacy-cards",
+        action="store_true",
+        help="Required acknowledgement for historical card/RAG experiments.",
+    )
     parser.add_argument("--mode", choices=["a1", "a2", "both"], default="both", help="Which entry to run.")
     parser.add_argument("--fragments-path", default=None, help="Path to input historical fragments (required for a1/both).")
     parser.add_argument("--docs-path", default=None, help="Path to expert docs (required for a2/both).")
-    parser.add_argument("--output-root", default="data/output", help="Output root directory.")
+    parser.add_argument("--output-root", default=".artifacts/legacy", help="Output root directory.")
     parser.add_argument("--embedding-provider", default="hash", help="hash|fastembed|auto")
     parser.add_argument("--embedding-model", default=None, help="Embedding model name")
     parser.add_argument("--vector-dim", type=int, default=8, help="Vector dimension for hash provider")
@@ -252,6 +257,10 @@ def _build_cli() -> argparse.ArgumentParser:
 def main() -> None:
     parser = _build_cli()
     args = parser.parse_args()
+    if not args.enable_legacy_cards:
+        parser.error(
+            "the legacy card/RAG pipeline is stopped; pass --enable-legacy-cards only for a historical experiment"
+        )
     result = run_offline_pipeline(
         config=SimpleNamespace(
             fragments_path=args.fragments_path,

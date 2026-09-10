@@ -8,8 +8,8 @@ from agent.knowledge_store import KnowledgeStore
 from pipeline.run_offline_pipeline import run_offline_pipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-OH_FRAGMENTS = PROJECT_ROOT / "data" / "input" / "fragments" / "openharmony_fragments.jsonl"
-OH_DOCS = PROJECT_ROOT / "data" / "input" / "expert_docs" / "openharmony"
+OH_FRAGMENTS = PROJECT_ROOT / "tests" / "fixtures" / "legacy" / "input" / "fragments" / "openharmony_fragments.jsonl"
+OH_DOCS = PROJECT_ROOT / "tests" / "fixtures" / "legacy" / "input" / "expert_docs" / "openharmony"
 
 
 @pytest.fixture(scope="module")

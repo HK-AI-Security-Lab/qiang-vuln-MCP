@@ -24,9 +24,9 @@ DEFAULT_QUESTION = (
     "ArkUI ACE Engine 如何防止异步回调触发时访问已释放 Native 对象导致的 use-after-free?"
 )
 
-DEFAULT_FRAGMENTS = ROOT / "data" / "input" / "fragments" / "openharmony_fragments.jsonl"
-DEFAULT_DOCS = ROOT / "data" / "input" / "expert_docs" / "openharmony"
-DEFAULT_KB_ROOT = ROOT / "data" / "output" / "openharmony"
+DEFAULT_FRAGMENTS = ROOT / "tests" / "fixtures" / "legacy" / "input" / "fragments" / "openharmony_fragments.jsonl"
+DEFAULT_DOCS = ROOT / "tests" / "fixtures" / "legacy" / "input" / "expert_docs" / "openharmony"
+DEFAULT_KB_ROOT = ROOT / ".artifacts" / "legacy" / "openharmony"
 
 
 def _ensure_kb(kb_root: Path, fragments_path: Path, docs_path: Path) -> bool:

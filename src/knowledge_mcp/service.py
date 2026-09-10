@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, Optional
 
-from code_knowledge import (
+from code_knowledge.legacy import (
     CodeGraph,
     GitCommandRunner,
     ProviderError,

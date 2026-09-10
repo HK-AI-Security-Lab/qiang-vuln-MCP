@@ -9,7 +9,7 @@ from experiment.openharmony_useriam.runner import run_llm_benchmark
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATASET_ROOT = PROJECT_ROOT / "data" / "eval" / "openharmony_useriam_interface_token"
+DATASET_ROOT = PROJECT_ROOT / "tests" / "fixtures" / "useriam"
 
 
 def test_llm_benchmark_runs_the_full_grid_with_a_configured_backend(tmp_path: Path) -> None:

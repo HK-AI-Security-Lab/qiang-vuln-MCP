@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dig-security-code-mcp"
+version = "1.3.2"
+description = "Bounded, evidence-producing security code analysis MCP backed by Docker Joern."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "dig" }]
+dependencies = [
+    "dig-mcp-gateway>=1.0.0,<2.0.0",
+    "mcp==1.28.1",
+]
+
+[project.scripts]
+dig-security-code-mcp = "security_code_mcp.stdio:main"
+dig-security-code-joern-worker = "security_code_mcp.joern_worker:main"
+dig-security-code-joern-stop = "security_code_mcp.joern_worker:stop_main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+code_knowledge = ["joern_scripts/*.sc"]
+

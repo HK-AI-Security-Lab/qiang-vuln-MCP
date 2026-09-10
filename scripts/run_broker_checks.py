@@ -111,18 +111,18 @@ def build_cli() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--observations-path",
-        default="data/eval/broker_observations/observations.jsonl",
+        default="tests/fixtures/legacy/eval/broker_observations/observations.jsonl",
     )
     parser.add_argument(
         "--output-root",
-        default="data/output/eval_offline_broker",
+        default=".artifacts/legacy/eval_offline_broker",
     )
     parser.add_argument(
         "--decision-point-paths",
         nargs="*",
         default=[
-            "data/output/eval_cve_gold/decision_points.jsonl",
-            "data/output/eval_cve_holdout/decision_points.jsonl",
+            ".artifacts/legacy/eval_cve_gold/decision_points.jsonl",
+            ".artifacts/legacy/eval_cve_holdout/decision_points.jsonl",
         ],
     )
     parser.add_argument(

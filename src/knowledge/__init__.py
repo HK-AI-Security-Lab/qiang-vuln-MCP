@@ -1,28 +1,52 @@
-"""Offline, provenance-preserving public Wiki knowledge ingestion."""
+"""Active hierarchical document ingestion and retrieval APIs."""
 
-from .contracts import (
+from .crawler import WikiCrawler, canonicalize_url
+from .document_contracts import (
     SCHEMA_VERSION,
-    CandidateKnowledgeCard,
-    CanonicalKnowledgeCard,
     CrawlPolicy,
+    CrawlResult,
     FetchResponse,
     SourceSnapshot,
-    StructuralBlock,
 )
-from .crawler import WikiCrawler, canonicalize_url
-from .ingestion import KnowledgeIngestion
-from .store import CanonicalStore
+from .document_ingestion import (
+    LEGACY_KNOWLEDGE_CARD_STATUS,
+    DocumentIngestionResult,
+    DocumentKnowledgeIngestion,
+)
+from .document_sources import (
+    CrawlSettings,
+    KnowledgeSourceConfig,
+    LoadedLocalDocument,
+    LocalDocument,
+    SUPPORTED_DOCUMENT_SUFFIXES,
+    discover_local_documents,
+    extract_pdf_markdown,
+    load_knowledge_source_config,
+    load_local_document,
+)
+from .documents import DocumentSection, HierarchicalDocumentIndex, parse_document
 
 __all__ = [
     "SCHEMA_VERSION",
-    "CandidateKnowledgeCard",
-    "CanonicalKnowledgeCard",
-    "CanonicalStore",
     "CrawlPolicy",
+    "CrawlResult",
+    "CrawlSettings",
+    "DocumentIngestionResult",
+    "DocumentKnowledgeIngestion",
+    "DocumentSection",
     "FetchResponse",
-    "KnowledgeIngestion",
+    "HierarchicalDocumentIndex",
+    "KnowledgeSourceConfig",
+    "LoadedLocalDocument",
+    "LocalDocument",
+    "LEGACY_KNOWLEDGE_CARD_STATUS",
     "SourceSnapshot",
-    "StructuralBlock",
+    "SUPPORTED_DOCUMENT_SUFFIXES",
     "WikiCrawler",
     "canonicalize_url",
+    "discover_local_documents",
+    "extract_pdf_markdown",
+    "load_knowledge_source_config",
+    "load_local_document",
+    "parse_document",
 ]

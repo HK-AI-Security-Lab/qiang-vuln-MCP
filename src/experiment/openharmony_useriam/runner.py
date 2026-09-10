@@ -18,6 +18,8 @@ from knowledge.store import CanonicalStore
 from knowledge_mcp.service import CapabilityContext, KnowledgeMcpService
 
 from experiment.framework import (
+    CONDITIONS,
+    Condition,
     ExperimentRunner,
     ExperimentTrace,
     evaluate_traces,
@@ -363,6 +365,7 @@ def run_smoke(
     dataset_root: str | Path,
     output_root: str | Path,
     repeats: int = 1,
+    conditions: Iterable[Condition] | None = None,
 ) -> dict[str, Any]:
     """Run all ten cases under C0-C4 with no model or network dependency."""
 
@@ -372,6 +375,18 @@ def run_smoke(
                 FIXED_CONFIG["repeat_count"]
             )
         )
+    selected_conditions = tuple(CONDITIONS if conditions is None else conditions)
+    registered = {item.condition_id: item for item in CONDITIONS}
+    selected_ids = tuple(item.condition_id for item in selected_conditions)
+    if not selected_conditions:
+        raise ValueError("at least one registered condition is required")
+    if len(selected_ids) != len(set(selected_ids)):
+        raise ValueError("selected conditions must be unique")
+    if any(
+        registered.get(item.condition_id) != item
+        for item in selected_conditions
+    ):
+        raise ValueError("run_smoke conditions must use registered capability definitions")
     dataset = Path(dataset_root)
     output = Path(output_root)
     validate_agent_visible_artifacts(dataset)
@@ -443,7 +458,9 @@ def run_smoke(
             knowledge_hash=knowledge_hash,
         )
 
-    traces = ExperimentRunner(run_case=run_cell).run(sorted(cases_by_id), repeats=repeats)
+    traces = ExperimentRunner(
+        run_case=run_cell, conditions=selected_conditions
+    ).run(sorted(cases_by_id), repeats=repeats)
 
     traces_path = output / "traces.jsonl"
     traces_hash = write_jsonl(traces_path, traces)

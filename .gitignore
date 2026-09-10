@@ -5,7 +5,11 @@ __pycache__/
 *.egg-info/
 .eggs/
 build/
-dist/
+dist/*
+!dist/README.md
+!dist/locks/
+!dist/locks/**
+!dist/*.whl
 .venv/
 venv/
 env/
@@ -21,10 +25,11 @@ htmlcov/
 .ruff_cache/
 
 # Pipeline outputs and local vector store (regenerated artifacts)
-data/output/
-data/qdrant_local/
+.artifacts/
+tmp/
 
 # IDE / OS
+.cursor/
 .idea/
 .vscode/
 *.swp
@@ -34,5 +39,21 @@ Thumbs.db
 # Logs
 *.log
 
-# Local quarantine for discarded generated artifacts
+# Local credentials — never commit
+.env
+.env.*
+!.env.example
+
+# Local unpublished / internal
+docs/
+总结/
+data/
+.audit_patchwork/
+*.orig
+*.xlsx
+
+# Local knowledge-source config (keep the *.example.yaml)
+configs/knowledge-sources.yaml
+
+# Local quarantine for discarded artifacts and unpublished notes
 trash/

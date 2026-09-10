@@ -45,7 +45,8 @@ def run_entry(
 
 
 def build_cli() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run offline pipeline with A1/A2/both entry mode.")
+    parser = argparse.ArgumentParser(description="Run the stopped legacy card/RAG pipeline explicitly.")
+    parser.add_argument("--enable-legacy-cards", action="store_true")
     parser.add_argument("--mode", choices=["a1", "a2", "both"], default="both")
     parser.add_argument("--fragments-path", default=None)
     parser.add_argument("--docs-path", default=None)
@@ -59,6 +60,8 @@ def build_cli() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_cli()
     args = parser.parse_args()
+    if not args.enable_legacy_cards:
+        parser.error("legacy card/RAG pipeline is stopped; pass --enable-legacy-cards explicitly")
     result = run_entry(
         mode=args.mode,
         fragments_path=args.fragments_path,

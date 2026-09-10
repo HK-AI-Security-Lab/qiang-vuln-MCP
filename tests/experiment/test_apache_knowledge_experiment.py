@@ -23,7 +23,7 @@ from experiment.apache_path_norm.schema import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATASET_ROOT = PROJECT_ROOT / "data" / "eval" / "apache_httpd_path_normalization"
+DATASET_ROOT = PROJECT_ROOT / "tests" / "fixtures" / "legacy" / "eval" / "apache_httpd_path_normalization"
 
 
 @pytest.fixture(scope="module")

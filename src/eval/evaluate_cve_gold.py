@@ -370,8 +370,8 @@ def _group_by_cve(items: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]
 
 
 def evaluate_cve_gold(
-    gold_root: str | Path = "data/eval/cve_gold_sources",
-    output_root: str | Path = "data/output/eval_cve_gold",
+    gold_root: str | Path = "tests/fixtures/legacy/eval/cve_gold_sources",
+    output_root: str | Path = ".artifacts/legacy/eval_cve_gold",
     profile: str = "seed",
 ) -> dict[str, Any]:
     gold_root = Path(gold_root)
@@ -574,8 +574,8 @@ def _render_markdown(report: dict[str, Any]) -> str:
 
 def build_cli() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Evaluate CVE gold-set DecisionPoint extraction quality.")
-    parser.add_argument("--gold-root", default="data/eval/cve_gold_sources")
-    parser.add_argument("--output-root", default="data/output/eval_cve_gold")
+    parser.add_argument("--gold-root", default="tests/fixtures/legacy/eval/cve_gold_sources")
+    parser.add_argument("--output-root", default=".artifacts/legacy/eval_cve_gold")
     parser.add_argument("--profile", choices=sorted(THRESHOLD_PROFILES), default="seed")
     return parser
 

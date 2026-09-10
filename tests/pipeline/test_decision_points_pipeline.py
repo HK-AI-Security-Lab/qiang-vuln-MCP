@@ -24,7 +24,7 @@ def _read_jsonl(path: Path) -> list[dict]:
 
 def test_pipeline_writes_decision_points_for_cve_gold_sources(tmp_path: Path) -> None:
     project_root = Path(__file__).resolve().parents[2]
-    gold_root = project_root / "data" / "eval" / "cve_gold_sources"
+    gold_root = project_root / "tests" / "fixtures" / "legacy" / "eval" / "cve_gold_sources"
     docs_root = _copy_gold_sources_to_docs(gold_root, tmp_path / "docs")
     output_root = tmp_path / "output"
 

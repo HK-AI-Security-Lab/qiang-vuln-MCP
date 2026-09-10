@@ -66,7 +66,7 @@ def run_experiment(
             "Use --backend deterministic, then reconnect a real model with the same runner flags."
         )
 
-    out_root = Path(output_root) if output_root else root / "data" / "output" / "apache_knowledge_experiment"
+    out_root = Path(output_root) if output_root else root / ".artifacts" / "legacy" / "apache_knowledge_experiment"
     if not out_root.is_absolute():
         out_root = root / out_root
     traces_dir = out_root / "traces"
@@ -165,12 +165,12 @@ def build_arg_parser():
     )
     parser.add_argument(
         "--dataset-root",
-        default=str(DEFAULT := "data/eval/apache_httpd_path_normalization"),
+        default=str(DEFAULT := "tests/fixtures/legacy/eval/apache_httpd_path_normalization"),
         help=f"Dataset root (default: {DEFAULT})",
     )
     parser.add_argument(
         "--output-root",
-        default="data/output/apache_knowledge_experiment",
+        default=".artifacts/legacy/apache_knowledge_experiment",
         help="Output directory for traces and reports",
     )
     return parser

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import code_knowledge
+import code_knowledge.legacy as code_knowledge
 from code_knowledge.openant import ProviderError, SubprocessOpenAntRunner
 from code_knowledge.source_access import (
     SourceBudgetExceeded,

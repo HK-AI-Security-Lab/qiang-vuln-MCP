@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from code_knowledge import (
+from code_knowledge.legacy import (
     CodeGraphStore,
     OpenAntAdapter,
     ProviderError,

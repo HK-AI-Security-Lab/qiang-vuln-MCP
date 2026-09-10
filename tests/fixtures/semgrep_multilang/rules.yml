@@ -1,0 +1,24 @@
+rules:
+  - id: dig.verify.python.dynamic-eval
+    message: User-controlled text reaches Python eval.
+    severity: ERROR
+    languages: [python]
+    paths:
+      include: [app.py]
+    pattern: eval(...)
+
+  - id: dig.verify.c.unbounded-strcpy
+    message: C code uses unbounded strcpy.
+    severity: ERROR
+    languages: [c]
+    paths:
+      include: [app.c]
+    pattern: strcpy(...)
+
+  - id: dig.verify.cpp.unbounded-strcpy
+    message: C++ code uses unbounded strcpy.
+    severity: ERROR
+    languages: [cpp]
+    paths:
+      include: [app.cpp]
+    pattern: std::strcpy(...)

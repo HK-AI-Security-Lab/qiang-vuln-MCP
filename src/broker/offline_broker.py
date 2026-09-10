@@ -51,8 +51,8 @@ PROTECTION_CONFIDENCE_CAP = 0.35
 WEAK_HINT_SCORE_THRESHOLD = 0.35
 
 DEFAULT_DECISION_POINT_PATHS = (
-    "data/output/eval_cve_gold/decision_points.jsonl",
-    "data/output/eval_cve_holdout/decision_points.jsonl",
+    ".artifacts/legacy/eval_cve_gold/decision_points.jsonl",
+    ".artifacts/legacy/eval_cve_holdout/decision_points.jsonl",
 )
 
 STOPWORDS = {

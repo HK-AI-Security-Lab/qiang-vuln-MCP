@@ -11,7 +11,7 @@ import yaml
 
 from experiment.apache_path_norm.schema import LEAK_MARKERS, VERSIONS, sha256_text
 
-DEFAULT_DATASET_RELPATH = Path("data/eval/apache_httpd_path_normalization")
+DEFAULT_DATASET_RELPATH = Path("tests/fixtures/legacy/eval/apache_httpd_path_normalization")
 
 
 class DatasetError(ValueError):

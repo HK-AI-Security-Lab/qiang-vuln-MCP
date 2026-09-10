@@ -131,7 +131,7 @@ def test_stdio_registers_tools_with_external_fastmcp(
 
 
 def test_cli_parses_config_and_builds_registered_service_without_fastmcp(tmp_path) -> None:
-    from code_knowledge import CodeGraph, CodeGraphStore
+    from code_knowledge.legacy import CodeGraph, CodeGraphStore
     from code_knowledge.source_access import repository_identity, source_snapshot_hash
     from knowledge_mcp.stdio import (
         build_service,
@@ -271,6 +271,7 @@ def test_real_stdio_server_binds_context_and_returns_service_envelope(tmp_path) 
                 "stdio-run:C0:agent",
                 "--active-context",
                 "stdio-run:C0",
+                "--enable-legacy-cards",
             ],
             env=dict(os.environ),
         )

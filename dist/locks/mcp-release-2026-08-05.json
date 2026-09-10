@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "locked_at": "2026-08-05T11:15:00+08:00",
+  "status": "frozen_binary_baseline",
+  "git_reference": {
+    "branch": "feature/knowledge-mcp-harness",
+    "head": "0a450e26baf3c3b53c0d736a0ea376b35c357666",
+    "note": "The worktree contained uncommitted changes; wheel hashes are the authoritative lock."
+  },
+  "wire_protocols": {
+    "tool": "1.0",
+    "error": "1.0",
+    "evidence": "1.0"
+  },
+  "packages": [
+    {
+      "name": "dig-mcp-gateway",
+      "version": "1.3.0",
+      "filename": "dig_mcp_gateway-1.3.0-py3-none-any.whl",
+      "size_bytes": 44570,
+      "sha256": "86be4f6922d5dd5326f7160bec602588f42a77700b270e149d64dcac646c8a35"
+    },
+    {
+      "name": "dig-security-code-mcp",
+      "version": "1.0.1",
+      "filename": "dig_security_code_mcp-1.0.1-py3-none-any.whl",
+      "size_bytes": 23386,
+      "sha256": "c1d1e90109fedb4fef6fc053961603ee5199941e7b9c90d66a4c284a95973b04"
+    },
+    {
+      "name": "dig-document-knowledge-mcp",
+      "version": "1.1.0",
+      "filename": "dig_document_knowledge_mcp-1.1.0-py3-none-any.whl",
+      "size_bytes": 27351,
+      "sha256": "3958fef1bf4e5166e2d9c4f8e79038f588f61d14ec8f97882e9fb2175c265213"
+    }
+  ],
+  "validation": {
+    "focused_tests": "25 passed",
+    "release_source_drift": false,
+    "real_pdf_documents": 1,
+    "real_pdf_sections": 26,
+    "real_pdf_index_sha256": "38fd863980934df1d12e86a43098b228e505df1b9a8d3268ee18d3e8e50442f0"
+  }
+}
