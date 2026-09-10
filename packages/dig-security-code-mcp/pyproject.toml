@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dig-security-code-mcp"
-version = "2.0.0"
+version = "2.1.0"
 description = "Bounded, evidence-producing security code analysis MCP backed by Docker Joern."
 readme = "README.md"
 requires-python = ">=3.10"

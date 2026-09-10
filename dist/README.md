@@ -6,16 +6,16 @@
 
 | Wheel | SHA-256 |
 |---|---|
-| `dig_mcp_gateway-2.0.0-py3-none-any.whl` | `ff8cf6c41feb783a984b5c3c8efc60a56efa9ffaf1fd63293378d1f081a8c0bc` |
-| `dig_security_code_mcp-2.0.0-py3-none-any.whl` | `c85f050b4133149354917201ad46136552be65bc68087fc1179c439f59709eda` |
+| `dig_mcp_gateway-2.1.0-py3-none-any.whl` | `9f7a4019c97952682bdc32e9ce90f256ad0d393e7725b6a0d0bef4f623d95069` |
+| `dig_security_code_mcp-2.1.0-py3-none-any.whl` | `a3e9d680f8559a16bd5a5b60a458f639b209846effd9b2e4e0157e72cb4546bb` |
 | `dig_document_knowledge_mcp-1.3.1-py3-none-any.whl` | `7ab626ec5cbb4897ef8900732627b82a7f9f039684ccc54e1e200aabdef56120` |
 
 安装：
 
 ```bash
 python -m pip install --find-links . \
-  "dig-mcp-gateway[mcp]==2.0.0" \
-  "dig-security-code-mcp==2.0.0" \
+  "dig-mcp-gateway[mcp]==2.1.0" \
+  "dig-security-code-mcp==2.1.0" \
   "dig-document-knowledge-mcp==1.3.1"
 ```
 

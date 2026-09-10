@@ -11,8 +11,8 @@ DIG **不规定**模型、Planner、Agent 数量或调度框架。Harness 只需
 
 | 包 | 版本 | 角色 |
 |---|---:|---|
-| `dig-mcp-gateway` | **2.0.0** | Harness 侧 SDK：准备索引、启动两个 MCP、组合工具、管理 run 与审计 |
-| `dig-security-code-mcp` | **2.0.0** | 9 个受控 Joern 代码工具 |
+| `dig-mcp-gateway` | **2.1.0** | Harness 侧 SDK：准备索引、启动两个 MCP、组合工具、管理 run 与审计 |
+| `dig-security-code-mcp` | **2.1.0** | 9 个受控 Joern 代码工具 |
 | `dig-document-knowledge-mcp` | **1.3.1** | 3 个分层文档工具；Okapi BM25 |
 
 三个包都要求 **Python 3.10+**。
@@ -33,8 +33,8 @@ wheel 构建后出现在 `dist/`。当前版本的 `dist/*.whl` 是已经发布�
 
 ```bash
 python -m pip install --find-links dist \
-  "dig-mcp-gateway[mcp]==2.0.0" \
-  "dig-security-code-mcp==2.0.0" \
+  "dig-mcp-gateway[mcp]==2.1.0" \
+  "dig-security-code-mcp==2.1.0" \
   "dig-document-knowledge-mcp==1.3.1"
 ```
 
@@ -47,7 +47,7 @@ python -c "import dig_mcp_gateway, security_code_mcp, document_knowledge_mcp as 
 应输出：
 
 ```text
-2.0.0 2.0.0 1.3.1
+2.1.0 2.1.0 1.3.1
 ```
 
 ### 从源码做开发安装
@@ -236,8 +236,8 @@ python -c "import hashlib, pathlib; p=pathlib.Path('dist');
 
 | Wheel | SHA-256 |
 |---|---|
-| `dig_mcp_gateway-2.0.0-py3-none-any.whl` | `ff8cf6c41feb783a984b5c3c8efc60a56efa9ffaf1fd63293378d1f081a8c0bc` |
-| `dig_security_code_mcp-2.0.0-py3-none-any.whl` | `c85f050b4133149354917201ad46136552be65bc68087fc1179c439f59709eda` |
+| `dig_mcp_gateway-2.1.0-py3-none-any.whl` | `9f7a4019c97952682bdc32e9ce90f256ad0d393e7725b6a0d0bef4f623d95069` |
+| `dig_security_code_mcp-2.1.0-py3-none-any.whl` | `a3e9d680f8559a16bd5a5b60a458f639b209846effd9b2e4e0157e72cb4546bb` |
 | `dig_document_knowledge_mcp-1.3.1-py3-none-any.whl` | `7ab626ec5cbb4897ef8900732627b82a7f9f039684ccc54e1e200aabdef56120` |
 
 把 wheel 挂到 GitHub（`dist/*.whl` 已允许跟踪）。不要把 `.env`、本机路径、内部笔记打进包。三个包目前也 **没有上传公共 PyPI**；若以后用 twine，先在隔离环境 `twine check dist/<new>.whl`，再确认账号和项目名。
@@ -313,6 +313,7 @@ SecurityIntelligenceSession (dig-mcp-gateway)
 - Joern 只覆盖 C/C++；`code_languages` 只能是 `c`、`cpp` 或两者
 - 目标仓库必须 `git status` 干净，且 `expected_commit` 必须是 **完整 SHA**，与 `HEAD` 完全一致
 - 代码查询始终走共享 Joern worker：每个 run 一个持久容器，run 内所有查询和 Agent 复用它；`docker_context` 默认 `auto`，读取当前 `docker context show`，探测失败则用 `default`
+- worker 容器有兜底回收：Harness 进程死亡（含 CI 取消、强杀）时 worker 通过 stdin EOF 感知并立即停止容器；即使 worker 也被杀，容器内看门狗在心跳停止 `joern_worker_idle_timeout_seconds`（默认 600 秒）后自动退出，由 `--rm` 删除，不会一直占内存
 - 扫描图片型 PDF 不做 OCR
 - 远程 HTTP MCP、多租户鉴权尚未产品化
 - 稳定面就是上面 12 个 MCP 工具；Gateway 不再把 Semgrep/CodeQL/SARIF 当作公开产品 API

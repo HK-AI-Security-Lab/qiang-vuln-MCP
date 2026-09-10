@@ -121,6 +121,7 @@ class SecurityIntelligenceConfig:
     analysis_profile: AnalysisProfile | Mapping[str, Any] | str = "full"
     docker_context: str = "auto"
     joern_worker_startup_timeout_seconds: float = 240.0
+    joern_worker_idle_timeout_seconds: float = 600.0
     operational_memory_enabled: bool = True
     runbook_store_path: Path | None = None
     max_retryable_identical_failures: int = 2
@@ -196,6 +197,7 @@ class SecurityIntelligenceConfig:
             "request_timeout_seconds",
             "startup_timeout_seconds",
             "joern_worker_startup_timeout_seconds",
+            "joern_worker_idle_timeout_seconds",
         ):
             _positive(getattr(self, name), name)
         if not isinstance(self.max_crawl_depth, int) or self.max_crawl_depth < 0:
@@ -669,6 +671,7 @@ class SecurityIntelligenceSession:
                     startup_timeout_seconds=(
                         self.config.joern_worker_startup_timeout_seconds
                     ),
+                    idle_timeout_seconds=self.config.joern_worker_idle_timeout_seconds,
                 )
                 session_path = worker.start()
                 code_args.extend(("--joern-session-file", str(session_path)))

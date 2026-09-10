@@ -31,6 +31,7 @@ from .security_contracts import SecurityQuery
 
 SESSION_SCHEMA_VERSION = "1.0"
 SERVER_PORT = 8080
+HEARTBEAT_PATH = "/tmp/dig-heartbeat"
 _CONTAINER_PATTERN = re.compile(r"^dig-joern-[a-z0-9][a-z0-9_.-]{0,62}$")
 _INDEX_PATTERN = re.compile(r"^idx_[0-9a-f]{64}$")
 _RUN_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
@@ -164,6 +165,8 @@ class DockerJoernServerWorker:
         startup_timeout_seconds: float = 240,
         memory: str = "8g",
         cpus: str = "4",
+        idle_timeout_seconds: float = 600,
+        heartbeat_interval_seconds: float = 10,
         audit_journal: DurableAuditJournal | None = None,
     ) -> None:
         if not _INDEX_PATTERN.fullmatch(index_id):
@@ -172,6 +175,10 @@ class DockerJoernServerWorker:
             raise ValueError("run_id must contain only letters, digits, dot, dash, or underscore")
         if startup_timeout_seconds <= 0:
             raise ValueError("startup_timeout_seconds must be positive")
+        if idle_timeout_seconds <= 0:
+            raise ValueError("idle_timeout_seconds must be positive")
+        if not 0 < heartbeat_interval_seconds < idle_timeout_seconds:
+            raise ValueError("heartbeat_interval_seconds must be in (0, idle_timeout_seconds)")
         from dig_mcp_gateway.docker_runtime import resolve_docker_context
 
         self.cpg_path = Path(cpg_path).resolve(strict=True)
@@ -184,6 +191,8 @@ class DockerJoernServerWorker:
         self.startup_timeout_seconds = float(startup_timeout_seconds)
         self.memory = memory
         self.cpus = cpus
+        self.idle_timeout_seconds = float(idle_timeout_seconds)
+        self.heartbeat_interval_seconds = float(heartbeat_interval_seconds)
         self.audit_journal = audit_journal
         identity = base64.b32encode(
             hashlib.sha256(
@@ -364,12 +373,9 @@ class DockerJoernServerWorker:
             "--mount",
             self._runner._mount(self.cpg_path.parent, "/index", readonly=True),
             self.image_reference,
-            "joern",
-            "--server",
-            "--server-host",
-            "127.0.0.1",
-            "--server-port",
-            str(SERVER_PORT),
+            "sh",
+            "-c",
+            self._server_watchdog_script(),
         )
         try:
             self._run(command, 60, "joern.server.start")
@@ -412,12 +418,69 @@ class DockerJoernServerWorker:
             self.stop()
             raise
 
+    def _server_watchdog_script(self) -> str:
+        """Shell wrapper: run joern and kill it once heartbeats stop.
+
+        The worker refreshes HEARTBEAT_PATH via ``docker exec``.  When every
+        host-side process is gone (harness killed, worker killed, CI cancel),
+        heartbeats stop and the container exits on its own; ``--rm`` then
+        removes it.  This is the last-resort reclamation path.
+        """
+        ttl = int(self.idle_timeout_seconds)
+        return (
+            "joern --server --server-host 127.0.0.1 --server-port {port} &\n"
+            "server_pid=$!\n"
+            "started=$(date +%s)\n"
+            'while kill -0 "$server_pid" 2>/dev/null; do\n'
+            "  if [ -f {heartbeat} ]; then\n"
+            '    last=$(cat {heartbeat} 2>/dev/null || echo "$started")\n'
+            "  else\n"
+            "    last=$started\n"
+            "  fi\n"
+            "  now=$(date +%s)\n"
+            '  if [ $((now - last)) -gt {ttl} ]; then\n'
+            '    kill "$server_pid" 2>/dev/null\n'
+            "    sleep 2\n"
+            '    kill -9 "$server_pid" 2>/dev/null\n'
+            "    exit 0\n"
+            "  fi\n"
+            "  sleep 5\n"
+            "done\n"
+            'wait "$server_pid"\n'
+        ).format(port=SERVER_PORT, heartbeat=HEARTBEAT_PATH, ttl=ttl)
+
+    def heartbeat(self) -> None:
+        """Refresh the in-container watchdog timestamp (best effort)."""
+        if not self._started:
+            return
+        try:
+            self._run(
+                self._docker(
+                    "exec",
+                    self.container_name,
+                    "sh",
+                    "-c",
+                    "date +%s > {}".format(HEARTBEAT_PATH),
+                ),
+                15,
+                "joern.server.heartbeat",
+            )
+        except Exception:
+            # Transient docker errors must not kill the worker; the watchdog
+            # TTL is large enough to tolerate missed beats.
+            pass
+
     def serve(self, stop_event: Event, *, poll_seconds: float = 1.0) -> None:
         if not self._started:
             self.start()
+        last_heartbeat = 0.0
         while not stop_event.wait(poll_seconds):
             if self.stop_path.is_file():
                 return
+            now = time.monotonic()
+            if now - last_heartbeat >= self.heartbeat_interval_seconds:
+                self.heartbeat()
+                last_heartbeat = now
             if not self._container_is_owned():
                 raise SecurityProviderError("Joern server container stopped unexpectedly")
 

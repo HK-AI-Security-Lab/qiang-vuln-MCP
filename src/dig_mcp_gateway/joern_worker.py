@@ -33,6 +33,7 @@ class JoernWorkerLease:
         environment: Mapping[str, str],
         docker_context: str = "auto",
         startup_timeout_seconds: float = 240.0,
+        idle_timeout_seconds: float = 600.0,
     ) -> None:
         if not str(python_executable).strip():
             raise ValueError("python_executable is required")
@@ -40,6 +41,8 @@ class JoernWorkerLease:
             raise ValueError("index_id is required")
         if startup_timeout_seconds <= 0:
             raise ValueError("startup_timeout_seconds must be positive")
+        if idle_timeout_seconds <= 0:
+            raise ValueError("idle_timeout_seconds must be positive")
         from .docker_runtime import resolve_docker_context
 
         self.python_executable = str(python_executable)
@@ -51,6 +54,7 @@ class JoernWorkerLease:
         self.environment = {str(key): str(value) for key, value in environment.items()}
         self.docker_context = resolve_docker_context(docker_context)
         self.startup_timeout_seconds = float(startup_timeout_seconds)
+        self.idle_timeout_seconds = float(idle_timeout_seconds)
         self.session_path = self.run_root / "session.json"
         self.audit_path = self.run_root / "worker.jsonl"
         self.stdout_path = self.run_root / "worker.stdout.log"
@@ -108,6 +112,8 @@ class JoernWorkerLease:
             self.docker_context,
             "--startup-timeout",
             str(self.startup_timeout_seconds),
+            "--idle-timeout",
+            str(self.idle_timeout_seconds),
         )
         self._state = "starting"
         self._stdout_handle = self.stdout_path.open("ab")
@@ -118,7 +124,9 @@ class JoernWorkerLease:
                 command,
                 cwd=self.repository_root,
                 env=self.environment,
-                stdin=subprocess.DEVNULL,
+                # The worker treats stdin EOF as "harness died" and stops the
+                # Joern container, so an orphaned worker never leaks it.
+                stdin=subprocess.PIPE,
                 stdout=self._stdout_handle,
                 stderr=self._stderr_handle,
                 creationflags=creationflags,
@@ -153,6 +161,13 @@ class JoernWorkerLease:
             if self.session_path.is_file():
                 self._request_stop(timeout_seconds=45)
             if self._process is not None:
+                if self._process.stdin is not None:
+                    try:
+                        # EOF tells the worker to stop even if the stop file
+                        # protocol failed.
+                        self._process.stdin.close()
+                    except OSError:
+                        pass
                 try:
                     self._process.wait(timeout=15)
                 except subprocess.TimeoutExpired:

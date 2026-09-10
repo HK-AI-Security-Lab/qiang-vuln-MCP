@@ -19,7 +19,7 @@ from .version import (
 )
 
 
-PROTOCOL_MANIFEST_RESOURCE = "contracts/v1.4.json"
+PROTOCOL_MANIFEST_RESOURCE = "contracts/v1.5.json"
 TOOL_RESULT_REQUIRED_FIELDS = (
     "protocol_version",
     "ok",

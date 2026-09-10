@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import signal
+import stat
 import subprocess
+import sys
 import time
 from pathlib import Path
-from threading import Event
+from threading import Event, Thread
 from typing import Sequence
 
 from code_knowledge.joern import DockerJoernProvider, SubprocessDockerJoernRunner
@@ -31,6 +34,7 @@ def parse_cli_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--audit-jsonl", type=Path)
     parser.add_argument("--docker-context", default="auto")
     parser.add_argument("--startup-timeout", type=float, default=240)
+    parser.add_argument("--idle-timeout", type=float, default=600)
     parser.add_argument("--memory", default="8g")
     parser.add_argument("--cpus", default="4")
     return parser.parse_args(argv)
@@ -50,6 +54,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         session_path=config.session_file,
         docker_context=config.docker_context,
         startup_timeout_seconds=config.startup_timeout,
+        idle_timeout_seconds=config.idle_timeout,
         memory=config.memory,
         cpus=config.cpus,
         audit_journal=journal,
@@ -62,11 +67,43 @@ def main(argv: Sequence[str] | None = None) -> None:
     signal.signal(signal.SIGINT, request_stop)
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, request_stop)
+    _watch_harness_stdin(stop_event)
     try:
         worker.start()
         worker.serve(stop_event)
     finally:
         worker.stop()
+
+
+def _stdin_is_pipe() -> bool:
+    try:
+        return stat.S_ISFIFO(os.fstat(sys.stdin.fileno()).st_mode)
+    except (OSError, ValueError):
+        return False
+
+
+def _watch_harness_stdin(stop_event: Event) -> None:
+    """Stop the worker when the harness that spawned us dies.
+
+    The gateway lease connects our stdin to a pipe it owns.  When the harness
+    process exits for any reason — normal exit, taskkill, CI cancel — the pipe
+    closes and the read returns EOF, so we stop the Joern container instead of
+    waiting for the in-container watchdog TTL.  Stdin that is not a pipe
+    (terminal, DEVNULL) is ignored so manual runs behave as before.
+    """
+    if not _stdin_is_pipe():
+        return
+
+    def wait_for_eof() -> None:
+        try:
+            stream = sys.stdin.buffer
+            while stream is not None and stream.read(1):
+                pass
+        except (OSError, ValueError):
+            pass
+        stop_event.set()
+
+    Thread(target=wait_for_eof, name="dig-harness-watchdog", daemon=True).start()
 
 
 def _owned_labels(session: JoernServerSession) -> bool:

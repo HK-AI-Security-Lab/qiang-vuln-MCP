@@ -38,6 +38,7 @@ RELEASE_FILES: dict[tuple[str, str], frozenset[str] | None] = {
             "contracts/v1.2.json",
             "contracts/v1.3.json",
             "contracts/v1.4.json",
+            "contracts/v1.5.json",
         }
     ),
     ("dig-mcp-gateway", "execution_audit"): None,
