@@ -32,17 +32,17 @@ from security_code_mcp import (
 )
 
 
-DEFAULT_OUTPUT = ROOT / "src" / "dig_mcp_gateway" / "contracts" / "v1.3.json"
+DEFAULT_OUTPUT = ROOT / "src" / "dig_mcp_gateway" / "contracts" / "v1.4.json"
 
 
 def build_manifest() -> dict[str, Any]:
     return {
-        "schema_version": "1.3",
+        "schema_version": "1.4",
         "release_status": "frozen",
         "packages": {
-            "dig-mcp-gateway": "1.6.0",
-            "dig-security-code-mcp": "1.3.2",
-            "dig-document-knowledge-mcp": "1.3.0",
+            "dig-mcp-gateway": "2.0.0",
+            "dig-security-code-mcp": "2.0.0",
+            "dig-document-knowledge-mcp": "1.3.1",
         },
         "protocols": {
             "tool_result": TOOL_PROTOCOL_VERSION,

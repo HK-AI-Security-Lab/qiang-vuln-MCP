@@ -52,10 +52,27 @@ def _config(tmp_path: Path, **overrides) -> SecurityIntelligenceConfig:
         "workspace_root": tmp_path / "workspace",
         "document_paths": (document,),
         "run_id": "session-test",
-        "code_query_runtime": "disposable",
     }
     values.update(overrides)
     return SecurityIntelligenceConfig(**values)
+
+
+class _Worker:
+    def __init__(self, **kwargs) -> None:
+        self.kwargs = kwargs
+        self.session_path = Path(kwargs["run_root"]) / "session.json"
+        self.closed = False
+
+    def start(self) -> Path:
+        self.session_path.parent.mkdir(parents=True, exist_ok=True)
+        self.session_path.write_text("{}\n", encoding="utf-8")
+        return self.session_path
+
+    def metadata(self):
+        return {"state": "running", "session_path": str(self.session_path)}
+
+    def close(self, *, suppress_errors: bool = False) -> None:
+        self.closed = True
 
 
 def _code_preparer(config, run_id, run_root):
@@ -93,6 +110,7 @@ def test_session_hides_ids_routes_tools_and_closes_both_children(
         code_preparer=_code_preparer,
         document_preparer=_document_preparer,
         gateway_factory=factory,
+        joern_worker_factory=_Worker,
     )
 
     with session as running:
@@ -138,6 +156,7 @@ def test_second_gateway_failure_closes_first_and_records_failure(tmp_path: Path)
         code_preparer=_code_preparer,
         document_preparer=_document_preparer,
         gateway_factory=factory,
+        joern_worker_factory=_Worker,
     )
 
     with pytest.raises(SessionLifecycleError, match="failed to start"):

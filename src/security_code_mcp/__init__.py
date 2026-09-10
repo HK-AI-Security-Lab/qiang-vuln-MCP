@@ -1,6 +1,6 @@
 """Controlled MCP facade for security code intelligence providers."""
 
-__version__ = "1.3.2"
+__version__ = "2.0.0"
 
 from .service import (
     SECURITY_CODE_TOOL_DEFINITIONS,

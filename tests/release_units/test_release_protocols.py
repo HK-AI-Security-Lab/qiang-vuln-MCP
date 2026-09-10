@@ -31,9 +31,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_three_release_units_follow_semver() -> None:
-    assert dig_mcp_gateway.__version__ == "1.6.0"
-    assert security_code_mcp.__version__ == "1.3.2"
-    assert document_knowledge_mcp.__version__ == "1.3.0"
+    assert dig_mcp_gateway.__version__ == "2.0.0"
+    assert security_code_mcp.__version__ == "2.0.0"
+    assert document_knowledge_mcp.__version__ == "1.3.1"
     assert is_compatible_version("1.9.7", "1.0")
     assert not is_compatible_version("2.0", "1.0")
 
@@ -99,9 +99,9 @@ def test_document_evidence_uses_the_same_frozen_evidence_contract() -> None:
 
 def test_release_pyprojects_pin_compatible_gateway_major() -> None:
     expected = {
-        "dig-mcp-gateway": "1.6.0",
-        "dig-security-code-mcp": "1.3.2",
-        "dig-document-knowledge-mcp": "1.3.0",
+        "dig-mcp-gateway": "2.0.0",
+        "dig-security-code-mcp": "2.0.0",
+        "dig-document-knowledge-mcp": "1.3.1",
     }
     for unit, version in expected.items():
         value = tomllib.loads(
@@ -110,7 +110,7 @@ def test_release_pyprojects_pin_compatible_gateway_major() -> None:
         assert value["name"] == unit
         assert value["version"] == version
         if unit != "dig-mcp-gateway":
-            assert "dig-mcp-gateway>=1.0.0,<2.0.0" in value["dependencies"]
+            assert "dig-mcp-gateway>=2.0.0,<3.0.0" in value["dependencies"]
 
 
 def test_self_contained_release_sources_have_no_drift() -> None:

@@ -28,11 +28,6 @@ def _parser() -> argparse.ArgumentParser:
         metavar="SERVICE=ACTIVATION[:TOPOLOGY]",
         help="Explicit service override; may be supplied more than once.",
     )
-    parser.add_argument(
-        "--code-runtime",
-        choices=("shared", "disposable"),
-        default="shared",
-    )
     parser.add_argument("--code-tool-budget", type=int, default=12)
     parser.add_argument("--document-tool-budget", type=int, default=8)
     parser.add_argument("--max-files", type=int, default=100_000)
@@ -50,7 +45,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     plan = build_execution_plan(
         args.repository,
         profile,
-        code_query_runtime=args.code_runtime,
         code_tool_budget=args.code_tool_budget,
         document_tool_budget=args.document_tool_budget,
         max_files=args.max_files,

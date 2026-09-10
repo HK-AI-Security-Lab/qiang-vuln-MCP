@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from code_knowledge.joern import DockerJoernProvider, SubprocessDockerJoernRunner
+from code_knowledge.joern import DockerJoernProvider
 from code_knowledge.joern_server import SharedDockerJoernRunner
 from execution_audit import DurableAuditJournal, default_audit_path
 
@@ -124,7 +124,8 @@ def parse_cli_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--joern-session-file",
         type=Path,
-        help="Reuse a worker-owned Joern JVM/CPG instead of starting one container per query.",
+        required=True,
+        help="Session file of the worker-owned shared Joern server for this run.",
     )
     return parser.parse_args(argv)
 
@@ -133,13 +134,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     config = parse_cli_args(argv)
     audit_path = config.audit_jsonl or default_audit_path("security-code", config.run_id)
     audit_journal = DurableAuditJournal(audit_path, task_id=config.run_id)
-    runner = (
-        SharedDockerJoernRunner(
-            config.joern_session_file,
-            audit_journal=audit_journal,
-        )
-        if config.joern_session_file is not None
-        else SubprocessDockerJoernRunner(audit_journal=audit_journal)
+    runner = SharedDockerJoernRunner(
+        config.joern_session_file,
+        audit_journal=audit_journal,
     )
     provider = DockerJoernProvider(config.artifact_root, runner=runner)
     provider.manifest(config.index_id)

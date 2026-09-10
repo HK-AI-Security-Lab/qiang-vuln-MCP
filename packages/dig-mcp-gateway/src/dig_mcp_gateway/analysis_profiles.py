@@ -461,14 +461,11 @@ def build_execution_plan(
     repository_root: str | Path,
     profile: AnalysisProfile | Mapping[str, Any] | str = "full",
     *,
-    code_query_runtime: str = "shared",
     code_tool_budget: int = 12,
     document_tool_budget: int = 8,
     max_files: int = 100_000,
     available_services: Iterable[str] = AVAILABLE_SERVICES,
 ) -> AnalysisExecutionPlan:
-    if code_query_runtime not in {"shared", "disposable"}:
-        raise AnalysisProfileError("code_query_runtime must be shared or disposable")
     if type(code_tool_budget) is not int or code_tool_budget < 1:
         raise AnalysisProfileError("code_tool_budget must be a positive integer")
     if type(document_tool_budget) is not int or document_tool_budget < 1:
@@ -496,7 +493,12 @@ def build_execution_plan(
         available = service in available_service_names
         resolved = policy.topology
         if service == "joern" and resolved == "configured":
-            resolved = "run-shared" if code_query_runtime == "shared" else "embedded"
+            resolved = "run-shared"
+        if service == "joern" and resolved == "embedded":
+            raise AnalysisProfileError(
+                "joern requires a run-shared worker; embedded per-query containers "
+                "are no longer supported"
+            )
         if not available and policy.activation not in {"off", "external"}:
             actions = ("provider_unavailable",)
             warnings.append(
@@ -513,12 +515,7 @@ def build_execution_plan(
         elif service == "documents":
             actions = ("prepare_document_index", "start_document_mcp")
         elif service == "joern":
-            worker = (
-                "start_run_shared_worker"
-                if resolved == "run-shared"
-                else "use_disposable_query_runtime"
-            )
-            actions = ("prepare_joern_index", worker, "start_code_mcp")
+            actions = ("prepare_joern_index", "start_run_shared_worker", "start_code_mcp")
         else:
             actions = ("start_provider",)
         plans.append(

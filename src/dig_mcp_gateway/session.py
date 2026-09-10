@@ -119,7 +119,6 @@ class SecurityIntelligenceConfig:
     request_timeout_seconds: float = 60.0
     startup_timeout_seconds: float = 30.0
     analysis_profile: AnalysisProfile | Mapping[str, Any] | str = "full"
-    code_query_runtime: str = "shared"
     docker_context: str = "auto"
     joern_worker_startup_timeout_seconds: float = 240.0
     operational_memory_enabled: bool = True
@@ -169,8 +168,6 @@ class SecurityIntelligenceConfig:
             raise ValueError("at least one document path or URL is required")
         if not self.python_executable.strip():
             raise ValueError("python_executable is required")
-        if self.code_query_runtime not in {"shared", "disposable"}:
-            raise ValueError("code_query_runtime must be shared or disposable")
         languages = tuple(str(value).strip().lower() for value in self.code_languages)
         if not languages or any(value not in SUPPORTED_CODE_LANGUAGES for value in languages):
             raise ValueError("code_languages must contain only c or cpp")
@@ -353,7 +350,7 @@ class SecurityIntelligenceSession:
                 else list(self._dynamic_gateway.service_names)
             ),
             "code_runtime": {
-                "mode": self.config.code_query_runtime,
+                "mode": "shared",
                 "worker": (
                     None
                     if self._joern_worker is None
@@ -385,7 +382,6 @@ class SecurityIntelligenceSession:
         return build_execution_plan(
             self.config.repository_root,
             self.config.analysis_profile,
-            code_query_runtime=self.config.code_query_runtime,
             code_tool_budget=self.config.code_tool_budget,
             document_tool_budget=self.config.document_tool_budget,
             max_files=max_files,
@@ -610,12 +606,8 @@ class SecurityIntelligenceSession:
 
     def _resolved_code_runtime(self) -> str:
         topology = self.config.analysis_profile.service("joern").topology
-        if topology == "configured":
-            return self.config.code_query_runtime
-        if topology == "run-shared":
+        if topology in {"configured", "run-shared"}:
             return "shared"
-        if topology == "embedded":
-            return "disposable"
         raise SessionStateError(
             "Joern topology {} cannot be started by a local Session".format(topology)
         )

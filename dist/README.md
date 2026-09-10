@@ -6,17 +6,17 @@
 
 | Wheel | SHA-256 |
 |---|---|
-| `dig_mcp_gateway-1.6.0-py3-none-any.whl` | `e676f4deb5298df8e4df7ed64cce90d8fff27e373fc440429e99098e564ec5c9` |
-| `dig_security_code_mcp-1.3.2-py3-none-any.whl` | `3c1e456ee2173801be5cbd816a798b87be4fe7f879e134963e833528cf4957de` |
-| `dig_document_knowledge_mcp-1.3.0-py3-none-any.whl` | `4b34066bbd9d57f2a79ef4301ea8496bf82e0a525a739e093f02ffc1b7e5bf6e` |
+| `dig_mcp_gateway-2.0.0-py3-none-any.whl` | `ff8cf6c41feb783a984b5c3c8efc60a56efa9ffaf1fd63293378d1f081a8c0bc` |
+| `dig_security_code_mcp-2.0.0-py3-none-any.whl` | `c85f050b4133149354917201ad46136552be65bc68087fc1179c439f59709eda` |
+| `dig_document_knowledge_mcp-1.3.1-py3-none-any.whl` | `7ab626ec5cbb4897ef8900732627b82a7f9f039684ccc54e1e200aabdef56120` |
 
 安装：
 
 ```bash
 python -m pip install --find-links . \
-  "dig-mcp-gateway[mcp]==1.6.0" \
-  "dig-security-code-mcp==1.3.2" \
-  "dig-document-knowledge-mcp==1.3.0"
+  "dig-mcp-gateway[mcp]==2.0.0" \
+  "dig-security-code-mcp==2.0.0" \
+  "dig-document-knowledge-mcp==1.3.1"
 ```
 
 维护者必须先 bump SemVer 再运行 `python scripts/build_release_units.py`；构建拒绝覆盖同版本 wheel。
