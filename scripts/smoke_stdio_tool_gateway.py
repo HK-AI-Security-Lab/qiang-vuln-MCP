@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from security_agent import StdioMcpServer, StdioMcpToolGateway
+from dig_mcp_gateway import StdioMcpServer, StdioMcpToolGateway
 
 
 def main() -> None:

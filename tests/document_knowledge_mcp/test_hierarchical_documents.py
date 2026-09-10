@@ -1,12 +1,7 @@
 from __future__ import annotations
 
-import json
-
 from document_knowledge_mcp import DocumentKnowledgeMcpService, DocumentMcpContext
 from knowledge.documents import HierarchicalDocumentIndex, parse_document
-from security_agent import SecurityAgentTask
-from security_agent.model_loop import AgentState
-from security_agent.openai_backend import OpenAIResponsesSecurityBackend
 
 
 def test_markdown_keeps_parent_context_and_version_is_only_a_soft_hint() -> None:
@@ -62,72 +57,6 @@ def test_document_mcp_returns_preview_then_bounded_parent_section() -> None:
     assert ranking["algorithm"] == "okapi_bm25"
     assert ranking["bm25_score"] > 0
     assert read["ok"] and "validates" in read["result"]["evidence"][0]["data"]["text"]
-
-
-class _FunctionCall:
-    type = "function_call"
-    name = "search_documents"
-    arguments = json.dumps(
-        {
-            "query": "IPC token gate",
-            "top_k": 3,
-            "schema_version": "1.0",
-            "intent": "search_security_requirement",
-            "intent_detail": "Find the documented IPC security invariant.",
-            "expected_signal": "A receiver-side token validation requirement.",
-            "previous_observation_effect": "initial",
-            "dependent_evidence_ids": [],
-        }
-    )
-
-
-class _Response:
-    output = [_FunctionCall()]
-
-
-class _Responses:
-    def __init__(self) -> None:
-        self.request = None
-
-    def create(self, **request):
-        self.request = request
-        return _Response()
-
-
-class _Client:
-    def __init__(self) -> None:
-        self.responses = _Responses()
-
-
-def test_api_backend_can_choose_document_or_code_tools_without_fixed_order() -> None:
-    client = _Client()
-    backend = OpenAIResponsesSecurityBackend(
-        tool_names=("search_documents", "read_document_section", "find_symbols"),
-        client=client,
-    )
-
-    action = backend.decide(
-        AgentState(SecurityAgentTask("task-1", "Audit an IPC request receiver."))
-    )
-
-    assert action.name == "search_documents"
-    assert action.receipt.valid
-    assert action.receipt.intent == "search_security_requirement"
-    search_tool = next(
-        tool for tool in client.responses.request["tools"]
-        if tool["name"] == "search_documents"
-    )
-    assert search_tool["strict"] is True
-    assert set(search_tool["parameters"]["required"]) == set(
-        search_tool["parameters"]["properties"]
-    )
-    assert search_tool["parameters"]["properties"]["intent_detail"]["maxLength"] == 160
-    assert {tool["name"] for tool in client.responses.request["tools"]} == {
-        "search_documents",
-        "read_document_section",
-        "find_symbols",
-        "submit_security_conclusion",
-    }
 
 
 def test_empty_response_policy_preserves_document_tool_shapes() -> None:

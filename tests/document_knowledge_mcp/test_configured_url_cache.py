@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from knowledge.configured_ingestion import prepare_knowledge_sources
-from knowledge.contracts import FetchResponse
+from knowledge.document_contracts import FetchResponse
 from knowledge.document_sources import KnowledgeSourceConfig
 
 

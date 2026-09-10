@@ -14,7 +14,7 @@ from dig_mcp_gateway import (
     ToolDefinition,
     tool_result,
 )
-from knowledge.contracts import FetchResponse
+from knowledge.document_contracts import FetchResponse
 from execution_audit import FailureFingerprint, RunbookLifecyclePolicy, RunbookRegistry
 from knowledge.documents import HierarchicalDocumentIndex
 

@@ -1,2 +1,0 @@
-"""Expert document processing components."""
-

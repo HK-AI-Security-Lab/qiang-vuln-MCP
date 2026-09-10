@@ -10,6 +10,3 @@
 
 `knowledge/` 下放本机 PDF/Markdown 即可；Git 只跟踪公开示例
 `sample-security-notes.md`。
-
-`simple_vulnerability_harness.py` 是内部确定性验收示例，用于证明 MCP transport、证据
-和审计链工作正常，不代表通用漏洞检出率。

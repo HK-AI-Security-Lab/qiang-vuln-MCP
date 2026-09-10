@@ -1,2 +1,0 @@
-"""Historical fragment processing components."""
-

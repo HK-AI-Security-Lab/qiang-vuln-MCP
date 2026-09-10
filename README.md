@@ -259,7 +259,6 @@ python -c "import hashlib, pathlib; p=pathlib.Path('dist');
 | `examples/` | 是 | Harness 适配示例 |
 | `scripts/` | 维护者 | 同步、构建、协议冻结、smoke |
 | `tests/` | 维护者 | 单元 / 协议 / 发行验收 |
-| `src/agent` 等冻结模块 | 否 | 旧 Knowledge Card/RAG、broker、OpenAnt 实验，**不进 wheel** |
 | `docs/`、`总结/`、`trash/`、`.env` | 不进 Git | 本地笔记与归档 |
 
 精确白名单以 [`scripts/sync_release_units.py`](scripts/sync_release_units.py) 的 `RELEASE_FILES` 为准。

@@ -9,7 +9,6 @@ import pytest
 
 import dig_mcp_gateway
 import document_knowledge_mcp
-import security_agent
 import security_code_mcp
 from code_knowledge.security_contracts import SecurityEvidence, SourceSpan
 from dig_mcp_gateway import (
@@ -57,11 +56,6 @@ def test_freeze_cli_reads_canonical_source_not_an_installed_older_gateway() -> N
         cwd=ROOT,
         check=True,
     )
-
-
-def test_gateway_legacy_import_is_the_same_public_type() -> None:
-    assert security_agent.ToolDefinition is dig_mcp_gateway.ToolDefinition
-    assert security_agent.StdioMcpToolGateway is dig_mcp_gateway.StdioMcpToolGateway
 
 
 def test_tool_error_and_code_evidence_validate_against_protocol_1() -> None:
