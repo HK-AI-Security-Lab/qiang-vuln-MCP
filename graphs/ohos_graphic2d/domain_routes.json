@@ -1,0 +1,99 @@
+{
+  "repo_id": "ohos-graphic2d",
+  "default_domains": [
+    "ipc-authz",
+    "lifecycle-core",
+    "state-thread-ctx",
+    "parcel-quota",
+    "rs-ipc-verifier"
+  ],
+  "fallback_domains": [
+    "ipc-authz",
+    "lifecycle-core",
+    "rs-ipc-verifier"
+  ],
+  "attack_class_domains": {
+    "auth_bypass": [
+      "ipc-authz",
+      "rs-ipc-verifier",
+      "parcel-quota"
+    ],
+    "authz": [
+      "ipc-authz",
+      "rs-ipc-verifier",
+      "parcel-quota"
+    ],
+    "privilege_escalation": [
+      "ipc-authz",
+      "rs-ipc-verifier"
+    ],
+    "resource_leak": [
+      "lifecycle-core",
+      "ipc-authz",
+      "rs-ipc-verifier"
+    ],
+    "lifecycle": [
+      "lifecycle-core",
+      "state-thread-ctx"
+    ],
+    "dos": [
+      "parcel-quota",
+      "lifecycle-core",
+      "rs-ipc-verifier"
+    ],
+    "logic_bug": [
+      "ipc-authz",
+      "rs-ipc-verifier",
+      "lifecycle-core"
+    ]
+  },
+  "routes": [
+    {
+      "path_globs": [
+        "*client_to_service_connection*",
+        "*screen_manager*",
+        "*rs_screen*"
+      ],
+      "symbols": [
+        "RSClientToServiceConnection",
+        "RSClientToServiceConnectionStub",
+        "RSScreenManager"
+      ],
+      "domains": [
+        "rs-service-conn"
+      ]
+    },
+    {
+      "path_globs": [
+        "*client_to_render_connection*",
+        "*render_pipeline_agent*",
+        "*transaction_data_callback*"
+      ],
+      "symbols": [
+        "RSClientToRenderConnection",
+        "RSClientToRenderConnectionStub",
+        "RSRenderPipelineAgent",
+        "RSTransactionDataCallbackManager"
+      ],
+      "domains": [
+        "rs-render-conn"
+      ]
+    },
+    {
+      "path_globs": [
+        "*vsync_connection*",
+        "*vsync_distributor*",
+        "*display_engine_control*"
+      ],
+      "symbols": [
+        "VSyncConnectionStub",
+        "VSyncConnection",
+        "VSyncDistributor",
+        "RSDisplayEngineControlStub"
+      ],
+      "domains": [
+        "rs-vsync-de"
+      ]
+    }
+  ]
+}

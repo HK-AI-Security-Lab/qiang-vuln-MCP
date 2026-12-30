@@ -1,0 +1,277 @@
+review:
+  last_reviewed: "2026-12-29"
+
+layer: L2
+inheritable: false
+extends:
+  - "../common/rg-platform-ohos-sa.yaml"
+
+version: 1
+title: "OpenHarmony graphic_graphic_2d (Rosen RenderService) · 领域推理图谱 (L2 仓库专属层)"
+
+scope:
+  decided: "2026-12-29"
+  question: "graphic_graphic_2d 的 Rosen RenderService 跨进程渲染与屏幕管理服务在 IPC 命令分级鉴权、NodeId/ScreenId 句柄归属、TF_ASYNC 单向 PID 校验与 VSync 资源生命周期上存在哪些逻辑缺陷与已确认安全守卫？"
+  in:
+    - "RSInterfaceCodeAccessVerifier 命令级权限表（IsSystemCalling 与 hasPermission=true 非特权开放命令集合）"
+    - "64 位 NodeId / TypefaceGlobalId 高 32 位编码客户端 PID（ExtractPid）与连接级可信 remotePid_ 归属校验规约"
+    - "Stub 层基于 IPCSkeleton::GetCallingPid 的 IsValidCallingPid 辅助函数在 TF_ASYNC 单向调用下的边界安全性"
+    - "VSyncConnectionStub 等组件在 IPC 权限门禁一致性与描述符写回失败早退路径上的资源释放对称性"
+  out:
+    - "GPU 着色器编译与底层图形硬件驱动内部渲染误差"
+    - "蓝牙等其他 SystemAbility 仓库特有的业务协议逻辑"
+
+config:
+  required_fields: [domain, evidence]
+  id_prefix_by_kind: {fact: F, inference: J, decision: D, question: Q}
+  fact_provenance_values: [code-mechanism, ipc-table, container-contract, cross-module-scan, code-gap]
+  inference_derivation_values: [deductive, defeasible]
+  decision_by_values: [human, agent]
+
+nodes:
+  # ================= domain: rs-ipc-verifier (Rosen IPC 鉴权与 PID 归属公共机制域) =================
+  - id: F-GFX-VER-01
+    domain: rs-ipc-verifier
+    kind: fact
+    provenance: cross-module-scan
+    title: "RSClientToServiceConnection 与 RSClientToRenderConnection 通过 AccessVerifier 分级放行 51 个非特权命令"
+    statement: "Rosen 两大核心连接 Stub 在入口调用 securityManager_.IsInterfaceCodeAccessible，其中 AccessVerifier 将系统级命令拦截在 IsSystemCalling，同时对 51 个普通客户端命令直接令 hasPermission 为真放行。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp:161-202; rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp"
+
+  - id: F-GFX-VER-02
+    domain: rs-ipc-verifier
+    kind: fact
+    provenance: code-mechanism
+    title: "Rosen 将客户端连接建立时的同步调用方 PID 固化为可信成员 remotePid_ 并编码于 64 位句柄高 32 位"
+    statement: "RSClientToRenderConnection 与 RSClientToServiceConnection 在同步建连时捕获客户端真实 PID 存入 remotePid_，且客户端创建的 NodeId、LinkerId 与字体全局 ID 均在高 32 位编码所属 PID 供 ExtractPid 提取核验。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/core/transaction/rs_connect_to_render_process.cpp:34-40; rs_client_to_render_connection.cpp:874-885"
+
+  - id: F-GFX-VER-03
+    domain: rs-ipc-verifier
+    kind: fact
+    provenance: code-mechanism
+    title: "Stub 辅助函数 IsValidCallingPid 仅判断实时 GetCallingPid 等于服务自身 PID 或等于目标 PID"
+    statement: "RSClientToServiceConnectionStub 与 RSClientToRenderConnectionStub 中的 IsValidCallingPid 接收实时 IPCSkeleton::GetCallingPid，当该值等于当前服务 getpid 或等于入参目标 pid 时返回真。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:304-307"
+
+  - id: J-GFX-VER-01
+    domain: rs-ipc-verifier
+    kind: inference
+    derivation: defeasible
+    title: "AccessVerifier 中设为 hasPermission 为真的非特权命令不得无鉴权修改全局物理屏幕属性或跨进程资源"
+    statement: "在 Rosen 连接服务的 51 个非特权开放 IPC 命令范围内，凡修改全局物理屏幕状态或按 64 位标识操作节点与字体缓存的命令，均须限制系统调用方身份或通过可信 remotePid_ 校验句柄归属。"
+    deps: [F-CORE-AUTHZ-01, F-PLAT-ACCTOKEN-01, F-GFX-VER-01, F-GFX-VER-02]
+    status: verified
+    basis: computation
+    evidence: "graphic_2d 全仓 AccessVerifier 非特权命令与 ExtractPid/remotePid_ 对比扫描记录: workspace/rgraph/ohos_graphic2d/scan_report.json"
+
+  # ================= domain: rs-service-conn (RSClientToServiceConnection 服务域) =================
+  - id: F-GFX-SVC-01
+    domain: rs-service-conn
+    kind: fact
+    provenance: ipc-table
+    title: "RSIClientToServiceConnection 鉴权器将 SET_AS_MAIN_SCREEN 设为系统专属却将 SET_DUAL_SCREEN_STATE 设为非特权开放"
+    statement: "RSIClientToServiceConnectionInterfaceCodeAccessVerifier 对 SET_AS_MAIN_SCREEN 强制校验 IsSystemCalling，却将同属屏幕状态控制的 SET_DUAL_SCREEN_STATE 列入 hasPermission 为真的非特权分支。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "rosen/modules/render_service/core/transaction/rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp (SET_DUAL_SCREEN_STATE -> hasPermission=true)"
+
+  - id: F-GFX-SVC-02
+    domain: rs-service-conn
+    kind: fact
+    provenance: ipc-table
+    role: benign_guard
+    title: "REPORT_EVENT_GAMESTATE 在 AccessVerifier 中强制校验 IsSystemCalling 拦截非系统进程"
+    statement: "尽管 ReadGameStateDataRs 反序列化 GameStateData 时未核对载荷内的 pid 字段，但 AccessVerifier 在 Stub 分发前已对 REPORT_EVENT_GAMESTATE 强制执行 IsSystemCalling 系统调用方拦截。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/core/transaction/rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp (REPORT_EVENT_GAMESTATE -> IsSystemCalling); rs_client_to_service_connection_stub.cpp:370-378"
+
+  - id: F-GFX-SVC-03
+    domain: rs-service-conn
+    kind: fact
+    provenance: code-mechanism
+    title: "RSClientToServiceConnectionStub 对 GET_MEMORY_GRAPHIC、GET_REFRESH_INFO 与 UNREGISTER_TYPEFACE 采用 IsValidCallingPid 校验"
+    statement: "RSClientToServiceConnectionStub 在 OnRemoteRequest 中未拦截 TF_ASYNC 单向调用，且对 UNREGISTER_TYPEFACE、GET_MEMORY_GRAPHIC 与 GET_REFRESH_INFO 依赖实时 callingPid 调用 IsValidCallingPid 核验。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:370-378,1106-1165,1397-1416,2326-2341"
+
+  - id: F-GAP-GFX-DUALSCREEN
+    domain: rs-service-conn
+    kind: fact
+    provenance: code-gap
+    title: "SetDualScreenState 从 Stub 到底层 RSScreen 全链路无二次系统权限或屏幕归属校验即下发硬件显示属性"
+    statement: "RSClientToServiceConnectionStub、RSClientToServiceConnection 与 RSScreenManager 的 SetDualScreenState 实现均未二次校验调用方权限，直接操作物理屏幕的亮度控制与 HDI 显示属性。"
+    deps: []
+    status: unverified
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:1299-1319; rs_client_to_service_connection.cpp:1076-1083; screen_manager/rs_screen_manager.cpp:990-999"
+
+  - id: F-GAP-GFX-ONEWAY-TYPEFACE
+    domain: rs-service-conn
+    kind: fact
+    provenance: code-gap
+    title: "UNREGISTER_TYPEFACE 无需读取回复且 RSTypefaceCache 存在高 32 位 PID 为 0 的全局或预载字体项"
+    statement: "UNREGISTER_TYPEFACE 处理分支不依赖同步回复即可执行 UnRegisterTypeface，当客户端以 TF_ASYNC 发送高 32 位 PID 为 0 的 uniqueId 时可通过 IsValidCallingPid 相等校验擦除 PID 为 0 的字体缓存。"
+    deps: []
+    status: unverified
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:304-307,2326-2341"
+
+  - id: J-GFX-SVC-01
+    domain: rs-service-conn
+    kind: inference
+    derivation: deductive
+    title: "任意零权限普通应用可调用 SET_DUAL_SCREEN_STATE 篡改物理主屏幕的双屏硬件显示状态"
+    statement: "在 AccessVerifier 放行 SET_DUAL_SCREEN_STATE 且服务端至 RSScreen 全链路无二次鉴权的前提下，任意零权限普通应用均可传入物理屏幕 ID 直接修改 HDI 显示属性与双屏状态。"
+    deps: [J-GFX-VER-01, F-GFX-SVC-01, F-GAP-GFX-DUALSCREEN]
+    status: conditional
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:1299-1319; screen_manager/rs_screen.cpp:712-730"
+
+  - id: J-GFX-SVC-02
+    domain: rs-service-conn
+    kind: inference
+    derivation: deductive
+    title: "普通应用发送 TF_ASYNC 单向 IPC 请求可令 callingPid 为 0 从而绕过 IsValidCallingPid 操作 PID 0 资源"
+    statement: "由于 Stub 未拒绝 TF_ASYNC 单向调用且 IsValidCallingPid 仅比较实时 GetCallingPid 与目标 PID 是否相等，普通应用以 TF_ASYNC 发送高 32 位为 0 的字体标识即可满足 0 等于 0 绕过归属拦截。"
+    deps: [J-PLAT-ONEWAY-01, F-GFX-VER-03, F-GFX-SVC-03, F-GAP-GFX-ONEWAY-TYPEFACE]
+    status: conditional
+    evidence: "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:304-307,2326-2341"
+
+  # ================= domain: rs-render-conn (RSClientToRenderConnection 渲染连接域) =================
+  - id: F-GFX-RND-01
+    domain: rs-render-conn
+    kind: fact
+    provenance: ipc-table
+    title: "RSIClientToRenderConnection 鉴权器将 SET_LOGICAL_CAMERA_ROTATION_CORRECTION 列为非特权普通应用可调"
+    statement: "RSIClientToRenderConnectionInterfaceCodeAccessVerifier 将全局屏幕相机逻辑旋转校正命令 SET_LOGICAL_CAMERA_ROTATION_CORRECTION 列入 hasPermission 为真的非特权开放列表。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp:184-188"
+
+  - id: F-GFX-RND-02
+    domain: rs-render-conn
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "MARK_WEB_NODE 与 CLEAN_DELEGATE_BUFFER_CMD 在连接实现层通过可信 remotePid_ 严格校验节点归属"
+    statement: "尽管 Stub 层未直接调用 ExtractPid，RSClientToRenderConnection 的 SetDelegateMode、CleanDelegateModeBufferCmd 与 UnRegisterSurfaceTransactionListener 均使用建连固化的 remotePid_ 严格拒绝跨进程句柄操作。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp:869-968 (防单看 Stub 层误报跨进程节点劫持)"
+
+  - id: F-GFX-RND-03
+    domain: rs-render-conn
+    kind: fact
+    provenance: container-contract
+    role: benign_guard
+    title: "RSTransactionDataCallbackManager 强制限制回调容器容量上限并绑定连接级 remotePid_"
+    statement: "RegisterTransactionDataCallback 在连接层传入可信 remotePid_，且底层 RSTransactionDataCallbackManager 在插入前强制检查容器规模不超过 MAX_TRANSACTION_DATA_CALLBACKS 容量上限。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp:623-632; render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp:22,55-68 (MAX_TRANSACTION_DATA_CALLBACKS=65535)"
+
+  - id: F-GAP-GFX-CAMROT
+    domain: rs-render-conn
+    kind: fact
+    provenance: code-gap
+    title: "SetLogicalCameraRotationCorrection 无调用方鉴权即修改全局屏幕节点且枚举上界判断漏拦 INVALID_SCREEN_ROTATION"
+    statement: "RSClientToRenderConnectionStub 与 RSRenderPipelineAgent 的 SetLogicalCameraRotationCorrection 未核验系统身份即遍历修改目标 RSScreenRenderNode 的相机旋转角，且枚举边界使用大于号放行了 INVALID_SCREEN_ROTATION。"
+    deps: []
+    status: unverified
+    evidence: "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp:1660-1680; rs_client_to_render_connection.cpp:752-759; rs_render_pipeline_agent.cpp:1007-1025"
+
+  - id: J-GFX-RND-01
+    domain: rs-render-conn
+    kind: inference
+    derivation: deductive
+    title: "任意零权限普通应用可调用 SET_LOGICAL_CAMERA_ROTATION_CORRECTION 篡改全局屏幕相机旋转校正及写入非法枚举值"
+    statement: "在 AccessVerifier 非特权放行且服务端全链路无权限与归属核验的前提下，任意普通应用可篡改指定物理或虚拟屏幕的全局相机旋转校正参数，并可传入等于 INVALID_SCREEN_ROTATION 的越界枚举。"
+    deps: [J-GFX-VER-01, F-GFX-RND-01, F-GAP-GFX-CAMROT]
+    status: conditional
+    evidence: "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp:1660-1680; rs_render_pipeline_agent.cpp:1007-1025"
+
+  # ================= domain: rs-vsync-de (VSync 连接与 DisplayEngine 控制域) =================
+  - id: F-GFX-DE-01
+    domain: rs-vsync-de
+    kind: fact
+    provenance: ipc-table
+    role: benign_guard
+    title: "RSDisplayEngineControlStub 对全部命令强制执行 IsSystemCalling 且代理获取接口亦为系统专属"
+    statement: "RSDisplayEngineControlStub 入口通过 RSIDisplayEngineControlInterfaceCodeAccessVerifier 对全部三个命令码强制校验 IsSystemCalling，默认分支拒绝访问，非系统应用无法调用。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "rosen/modules/render_service_base/src/display_engine/transaction/rs_idisplay_engine_control_ipc_interface_code_access_verifier.cpp:25-47; rs_display_engine_control_stub.cpp:32-45"
+
+  - id: F-GFX-VSYNC-01
+    domain: rs-vsync-de
+    kind: fact
+    provenance: ipc-table
+    title: "CREATE_VSYNC_CONNECTION 向所有普通应用开放且 VSyncConnectionStub 仅对 SET_UI_DVSYNC_CONFIG 校验原生进程令牌"
+    statement: "普通应用可通过非特权命令 CREATE_VSYNC_CONNECTION 创建 VSyncConnectionStub 实例，该 Stub 仅在 IVSYNC_CONNECTION_SET_UI_DVSYNC_CONFIG 分支调用 CheckCallingPermission 核验 RSS 原生进程令牌。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:67-130,183-193"
+
+  - id: F-GAP-GFX-VSYNC-PERM
+    domain: rs-vsync-de
+    kind: fact
+    provenance: code-gap
+    title: "VSyncConnectionStub 的 IVSYNC_CONNECTION_SET_UI_DVSYNC_SWITCH 未调用 CheckCallingPermission 亦允许伪造 INNER 来源"
+    statement: "VSyncConnectionStub 在 IVSYNC_CONNECTION_SET_UI_DVSYNC_SWITCH 分支未执行 CheckCallingPermission，直接接受客户端传入的 FromWhom::INNER 等枚举修改 DVSync 调度开关。"
+    deps: []
+    status: unverified
+    evidence: "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:92-124; vsync_distributor.cpp:1267-1272"
+
+  - id: F-GAP-GFX-VSYNC-FD
+    domain: rs-vsync-de
+    kind: fact
+    provenance: code-gap
+    title: "VSyncConnectionStub::GET_RECEIVE_FD 在写回 Parcel 失败早退时未调用 CloseReceiveFd 释放服务端套接字描述符"
+    statement: "VSyncConnectionStub 在 IVSYNC_CONNECTION_GET_RECEIVE_FD 分支获取套接字 fd 后，若 WriteInt32 或 WriteFileDescriptor 失败直接早退返回错误，跳过了末尾必须执行的 CloseReceiveFd。"
+    deps: []
+    status: unverified
+    evidence: "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:44-65; vsync_distributor.cpp:168-192"
+
+  - id: J-GFX-VSYNC-01
+    domain: rs-vsync-de
+    kind: inference
+    derivation: deductive
+    title: "普通客户端可通过 VSyncConnection 无鉴权调用 SET_UI_DVSYNC_SWITCH 并伪造内部来源篡改 DVSync 状态"
+    statement: "在普通应用持有 VSyncConnection 且 SET_UI_DVSYNC_SWITCH 漏调 CheckCallingPermission 的前提下，任意非特权客户端均可绕过 RSS 进程限制伪造 INNER 来源控制 DVSync 开关。"
+    deps: [F-CORE-AUTHZ-01, F-GFX-VSYNC-01, F-GAP-GFX-VSYNC-PERM]
+    status: conditional
+    evidence: "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:92-128"
+
+  - id: J-GFX-VSYNC-02
+    domain: rs-vsync-de
+    kind: inference
+    derivation: deductive
+    title: "VSyncConnectionStub::GET_RECEIVE_FD 在写回复 Parcel 失败早退分支遗漏关闭服务端接收套接字引用"
+    statement: "当 GetReceiveFd 成功取得有效套接字描述符而后续写回 MessageParcel 失败早退时，服务端未按契约调用 CloseReceiveFd 释放自身持有的内核套接字描述符引用。"
+    deps: [F-CORE-RES-01, F-GFX-VSYNC-01, F-GAP-GFX-VSYNC-FD]
+    status: conditional
+    evidence: "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:44-65"
+
+changelog:
+  - date: "2026-12-29"
+    change: |
+      完成从蓝牙仓到 OpenHarmony graphic_graphic_2d (Rosen RenderService) 的首次跨仓库知识迁移建图：
+      1. 零修改直接继承 L0 通用安全公理与 L1 OpenHarmony SA 平台底座（共 14 个平台公理与定律节点），蓝牙仓 L2 知识 100% 物理剥离；
+      2. 基于升级后的通用扫描器（rgraph scan）提取 Rosen AccessVerifier 51 个非特权命令、remotePid_/ExtractPid 归属守卫及 4 个待核销跨层缺口，构建 L2 图形专属图谱（21 个节点）。

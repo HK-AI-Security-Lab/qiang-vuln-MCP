@@ -1,0 +1,598 @@
+{
+  "lock_version": 1,
+  "locked_at": "2026-12-29T14:07:25+0800",
+  "graph_yaml": "rg-repo-ohos-graphic2d.yaml",
+  "repo_root": "workspace/targetRepo_graphic_graphic_2d-master",
+  "locked_node_count": 23,
+  "locked_anchor_count": 41,
+  "unresolved_on_lock": [
+    {
+      "node_id": "J-GFX-VER-01",
+      "raw_path": "workspace/rgraph/ohos_graphic2d/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    }
+  ],
+  "nodes": {
+    "F-PLAT-ONEWAY-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rs_client_to_render_connection.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "line_start": 874,
+        "line_end": 874,
+        "snippet_sha256": "4c2f704890760c677700f896c43f1f070516ed8fe60fd25bd8806c049df5a67b",
+        "line_count": 1,
+        "head_line": "    // MARK_WEB_NODE is a oneway IPC: GetCallingPid() always returns 0 on Linux kernel binder,",
+        "locked_file_lines": 970,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "874-874"
+      }
+    ],
+    "F-GAP-WPTR-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "commonlibrary_c_utils/base/include/refbase.h",
+        "rel_path": "targetRepo_DepeFiles/commonlibrary_c_utils/base/include/refbase.h",
+        "line_start": 1234,
+        "line_end": 1237,
+        "snippet_sha256": "549730656692eb26b5ad207898089511616b34426a790cd323fcecb40d0de7a5",
+        "line_count": 4,
+        "head_line": "    inline T *operator->() const",
+        "locked_file_lines": 1560,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1234-1237"
+      }
+    ],
+    "F-GFX-VER-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp",
+        "line_start": 161,
+        "line_end": 202,
+        "snippet_sha256": "ab29c9968dc61208ac050b92dc35e0f79d45dc2a5f1a0eb3ea16aeb55293c4ab",
+        "line_count": 42,
+        "head_line": "        case static_cast<CodeUnderlyingType>(CodeEnumType::COMMIT_TRANSACTION):",
+        "locked_file_lines": 251,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "161-202"
+      }
+    ],
+    "F-GFX-VER-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_connect_to_render_process.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_connect_to_render_process.cpp",
+        "line_start": 34,
+        "line_end": 40,
+        "snippet_sha256": "2548d2cbdb3782a353cbe34ecb9d7ada32f4109c079d0cff263d2a1a6fdb6eef",
+        "line_count": 7,
+        "head_line": "    pid_t remotePid = GetCallingPid();",
+        "locked_file_lines": 52,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "34-40"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rs_client_to_render_connection.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "line_start": 874,
+        "line_end": 885,
+        "snippet_sha256": "45c9681079f1e4bb048a38dad6064aa159ab7ce758f07e237318934565b1226b",
+        "line_count": 12,
+        "head_line": "    // MARK_WEB_NODE is a oneway IPC: GetCallingPid() always returns 0 on Linux kernel binder,",
+        "locked_file_lines": 970,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "874-885"
+      }
+    ],
+    "F-GFX-VER-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 304,
+        "line_end": 307,
+        "snippet_sha256": "5d24c03eb788b5c7cc886a42d5603a2858bd4735315b8fee6ed3ed282ba01704",
+        "line_count": 4,
+        "head_line": "bool IsValidCallingPid(pid_t pid, pid_t callingPid)",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "304-307"
+      }
+    ],
+    "F-GFX-SVC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp",
+        "line_start": 0,
+        "line_end": 0,
+        "snippet_sha256": "abe59b2f5121f2ba008cf6a6e219397fad7e57042f995f736133dee648a3bef4",
+        "line_count": 0,
+        "head_line": "/*",
+        "locked_file_lines": 715,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1-715"
+      }
+    ],
+    "F-GFX-SVC-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 370,
+        "line_end": 378,
+        "snippet_sha256": "6b137ba86c59e7e29478b6db3894e2f0a4b6020fb5babc12fe6940ab7d64ffe6",
+        "line_count": 9,
+        "head_line": "    auto accessible = securityManager_.IsInterfaceCodeAccessible(code);",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "370-378"
+      }
+    ],
+    "F-GFX-SVC-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 370,
+        "line_end": 378,
+        "snippet_sha256": "6b137ba86c59e7e29478b6db3894e2f0a4b6020fb5babc12fe6940ab7d64ffe6",
+        "line_count": 9,
+        "head_line": "    auto accessible = securityManager_.IsInterfaceCodeAccessible(code);",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "370-378"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 1106,
+        "line_end": 1165,
+        "snippet_sha256": "d524793ecadb5da90d8779342c89b6ff21ba9c302995ad0ca76773dcd2c607d8",
+        "line_count": 60,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::GET_REFRESH_INFO): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1106-1165"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 1397,
+        "line_end": 1416,
+        "snippet_sha256": "d0a57a1339bb2a69261e37fa7479bc260cc086b0b3a9e39f1d67694ca3b57642",
+        "line_count": 20,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::GET_MEMORY_GRAPHIC): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1397-1416"
+      },
+      {
+        "anchor_idx": 3,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 2326,
+        "line_end": 2341,
+        "snippet_sha256": "9d1e8a112ad74364b7b6cae343398892d8fbea54b1c45131ba745ca43a90d105",
+        "line_count": 16,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::UNREGISTER_TYPEFACE): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "2326-2341"
+      }
+    ],
+    "F-GAP-GFX-DUALSCREEN": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 1299,
+        "line_end": 1319,
+        "snippet_sha256": "992cfd4add84c587ac9cfdf922563495607c0ca5585e12833adc5e735981269e",
+        "line_count": 21,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::SET_DUAL_SCREEN_STATE): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1299-1319"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rs_client_to_service_connection.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/rs_client_to_service_connection.cpp",
+        "line_start": 1076,
+        "line_end": 1083,
+        "snippet_sha256": "1bb9f14016956fb0736c2c799a6d8ec19ffbdbb3d96e87ff235ddbe45b7a8032",
+        "line_count": 8,
+        "head_line": "int32_t RSClientToServiceConnection::SetDualScreenState(ScreenId id, DualScreenStatus status)",
+        "locked_file_lines": 2798,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1076-1083"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "screen_manager/rs_screen_manager.cpp",
+        "rel_path": "rosen/modules/render_service/screen_manager/rs_screen_manager.cpp",
+        "line_start": 990,
+        "line_end": 999,
+        "snippet_sha256": "8a0b4540703564b63a4a5ab0c714ebd7b90b7b4a3c20397436595a851d12921f",
+        "line_count": 10,
+        "head_line": "int32_t RSScreenManager::SetDualScreenState(ScreenId id, DualScreenStatus status)",
+        "locked_file_lines": 1823,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "990-999"
+      }
+    ],
+    "F-GAP-GFX-ONEWAY-TYPEFACE": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 304,
+        "line_end": 307,
+        "snippet_sha256": "5d24c03eb788b5c7cc886a42d5603a2858bd4735315b8fee6ed3ed282ba01704",
+        "line_count": 4,
+        "head_line": "bool IsValidCallingPid(pid_t pid, pid_t callingPid)",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "304-307"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 2326,
+        "line_end": 2341,
+        "snippet_sha256": "9d1e8a112ad74364b7b6cae343398892d8fbea54b1c45131ba745ca43a90d105",
+        "line_count": 16,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::UNREGISTER_TYPEFACE): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "2326-2341"
+      }
+    ],
+    "J-GFX-SVC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 1299,
+        "line_end": 1319,
+        "snippet_sha256": "992cfd4add84c587ac9cfdf922563495607c0ca5585e12833adc5e735981269e",
+        "line_count": 21,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::SET_DUAL_SCREEN_STATE): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1299-1319"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "screen_manager/rs_screen.cpp",
+        "rel_path": "rosen/modules/render_service/screen_manager/rs_screen.cpp",
+        "line_start": 712,
+        "line_end": 730,
+        "snippet_sha256": "df8362b6fb577348ef8b77f6750f21c5ae553125c7af92df69240bbf1f202e06",
+        "line_count": 19,
+        "head_line": "int32_t RSScreen::SetDualScreenState(DualScreenStatus status)",
+        "locked_file_lines": 1691,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "712-730"
+      }
+    ],
+    "J-GFX-SVC-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 304,
+        "line_end": 307,
+        "snippet_sha256": "5d24c03eb788b5c7cc886a42d5603a2858bd4735315b8fee6ed3ed282ba01704",
+        "line_count": 4,
+        "head_line": "bool IsValidCallingPid(pid_t pid, pid_t callingPid)",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "304-307"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp",
+        "line_start": 2326,
+        "line_end": 2341,
+        "snippet_sha256": "9d1e8a112ad74364b7b6cae343398892d8fbea54b1c45131ba745ca43a90d105",
+        "line_count": 16,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToServiceConnectionInterfaceCode::UNREGISTER_TYPEFACE): {",
+        "locked_file_lines": 3795,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "2326-2341"
+      }
+    ],
+    "F-GFX-RND-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_iclient_to_render_connection_ipc_interface_code_access_verifier.cpp",
+        "line_start": 184,
+        "line_end": 188,
+        "snippet_sha256": "60351b1b9309837bbf4652e182f8782c34d967270fe68ebc63fa69a0be9472c2",
+        "line_count": 5,
+        "head_line": "        case static_cast<CodeUnderlyingType>(CodeEnumType::SET_LOGICAL_CAMERA_ROTATION_CORRECTION):",
+        "locked_file_lines": 251,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "184-188"
+      }
+    ],
+    "F-GFX-RND-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "line_start": 869,
+        "line_end": 968,
+        "snippet_sha256": "ed76f28d7d51c771adcd6c313009dcd0ea7877631d2b30eaa4325b775e4afcba",
+        "line_count": 100,
+        "head_line": "bool RSClientToRenderConnection::SetDelegateMode(NodeId id, bool isSetDelegateMode, pid_t pid)",
+        "locked_file_lines": 970,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "869-968"
+      }
+    ],
+    "F-GFX-RND-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "line_start": 623,
+        "line_end": 632,
+        "snippet_sha256": "56f2b82d76a7a7e85c5b4efcb20d5cae1ac938299e3d12e5fd608ee94ba58ba8",
+        "line_count": 10,
+        "head_line": "void RSClientToRenderConnection::RegisterTransactionDataCallback(uint64_t token,",
+        "locked_file_lines": 970,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "623-632"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp",
+        "rel_path": "rosen/modules/render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp",
+        "line_start": 22,
+        "line_end": 22,
+        "snippet_sha256": "78aef08f10ad5e9542eba6048a0e72ed585b4d8502160d7051c7377876e370fc",
+        "line_count": 1,
+        "head_line": "namespace Rosen {",
+        "locked_file_lines": 114,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "22-22"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp",
+        "rel_path": "rosen/modules/render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp",
+        "line_start": 55,
+        "line_end": 68,
+        "snippet_sha256": "7a31964dc3acdc377df253c927d280cd7d09f532ebf59abc5b5ac8242bc7ba60",
+        "line_count": 14,
+        "head_line": "bool RSTransactionDataCallbackManager::PushTransactionDataCallback(uint64_t token,",
+        "locked_file_lines": 114,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "55-68"
+      }
+    ],
+    "F-GAP-GFX-CAMROT": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp",
+        "line_start": 1660,
+        "line_end": 1680,
+        "snippet_sha256": "a5e1600eca89cc8def3eb1ed60ae7bdd6823324cb0e63b53f3a131402f251df1",
+        "line_count": 21,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToRenderConnectionInterfaceCode::SET_LOGICAL_CAMERA_ROTATION_CORRECTION): {",
+        "locked_file_lines": 2209,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1660-1680"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rs_client_to_render_connection.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp",
+        "line_start": 752,
+        "line_end": 759,
+        "snippet_sha256": "2650019b0346eb626ed7f5a84a580d9347c6bd130423bfc628333dbe35448958",
+        "line_count": 8,
+        "head_line": "int32_t RSClientToRenderConnection::SetLogicalCameraRotationCorrection(",
+        "locked_file_lines": 970,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "752-759"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "rs_render_pipeline_agent.cpp",
+        "rel_path": "rosen/modules/render_service/core/rs_render_pipeline_agent.cpp",
+        "line_start": 1007,
+        "line_end": 1025,
+        "snippet_sha256": "6cf488486e510407d570ec4cab0db886256a6ae946f16b3591fd22a27658d7db",
+        "line_count": 19,
+        "head_line": "int32_t RSRenderPipelineAgent::SetLogicalCameraRotationCorrection(ScreenId screenId, ScreenRotation logicalCorrection)",
+        "locked_file_lines": 3114,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1007-1025"
+      }
+    ],
+    "J-GFX-RND-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp",
+        "rel_path": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp",
+        "line_start": 1660,
+        "line_end": 1680,
+        "snippet_sha256": "a5e1600eca89cc8def3eb1ed60ae7bdd6823324cb0e63b53f3a131402f251df1",
+        "line_count": 21,
+        "head_line": "        case static_cast<uint32_t>(RSIClientToRenderConnectionInterfaceCode::SET_LOGICAL_CAMERA_ROTATION_CORRECTION): {",
+        "locked_file_lines": 2209,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1660-1680"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rs_render_pipeline_agent.cpp",
+        "rel_path": "rosen/modules/render_service/core/rs_render_pipeline_agent.cpp",
+        "line_start": 1007,
+        "line_end": 1025,
+        "snippet_sha256": "6cf488486e510407d570ec4cab0db886256a6ae946f16b3591fd22a27658d7db",
+        "line_count": 19,
+        "head_line": "int32_t RSRenderPipelineAgent::SetLogicalCameraRotationCorrection(ScreenId screenId, ScreenRotation logicalCorrection)",
+        "locked_file_lines": 3114,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1007-1025"
+      }
+    ],
+    "F-GFX-DE-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/render_service_base/src/display_engine/transaction/rs_idisplay_engine_control_ipc_interface_code_access_verifier.cpp",
+        "rel_path": "rosen/modules/render_service_base/src/display_engine/transaction/rs_idisplay_engine_control_ipc_interface_code_access_verifier.cpp",
+        "line_start": 25,
+        "line_end": 47,
+        "snippet_sha256": "71682bfe582808db8f27ef25a1608840a7fc01d5b48a1117a5381a5f4ea53493",
+        "line_count": 23,
+        "head_line": "bool RSIDisplayEngineControlInterfaceCodeAccessVerifier::IsExclusiveVerificationPassed(CodeUnderlyingType code)",
+        "locked_file_lines": 49,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "25-47"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rs_display_engine_control_stub.cpp",
+        "rel_path": "rosen/modules/render_service_base/src/display_engine/transaction/zidl/rs_display_engine_control_stub.cpp",
+        "line_start": 32,
+        "line_end": 45,
+        "snippet_sha256": "76b91751a2ad3b5e6cba15606520a429f69d334af81db53bf11ebbc7f97be379",
+        "line_count": 14,
+        "head_line": "        return ERR_INVALID_STATE;",
+        "locked_file_lines": 100,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "32-45"
+      }
+    ],
+    "F-GFX-VSYNC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 67,
+        "line_end": 130,
+        "snippet_sha256": "b53234c86a7dee9158ce18c40c7863630e4cfa2597300bb02ddb952c7bff75e4",
+        "line_count": 64,
+        "head_line": "        case IVSYNC_CONNECTION_SET_RATE: {",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "67-130"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 183,
+        "line_end": 193,
+        "snippet_sha256": "d367cc5590d13fc188c1b3985e86bb97ebad9d165bf49eabd76866a5204767a3",
+        "line_count": 11,
+        "head_line": "bool VSyncConnectionStub::CheckCallingPermission()",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "183-193"
+      }
+    ],
+    "F-GAP-GFX-VSYNC-PERM": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 92,
+        "line_end": 124,
+        "snippet_sha256": "2d5cca00f7010e4f557eae3a3acff165f4f397f3ec03547c874ad4f5596c22a8",
+        "line_count": 33,
+        "head_line": "        case IVSYNC_CONNECTION_SET_UI_DVSYNC_SWITCH: {",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "92-124"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "vsync_distributor.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_distributor.cpp",
+        "line_start": 1267,
+        "line_end": 1272,
+        "snippet_sha256": "499a2429b2b77b3183f5921517c55e368361f7523f4537611cf4020b30e136e3",
+        "line_count": 6,
+        "head_line": "VsyncError VSyncDistributor::SetUiDvsyncSwitch(bool dvsyncSwitch, const sptr<VSyncConnection> &connection,",
+        "locked_file_lines": 1521,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "1267-1272"
+      }
+    ],
+    "F-GAP-GFX-VSYNC-FD": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 44,
+        "line_end": 65,
+        "snippet_sha256": "702565e029075cc9b5863a3eeda033a113cd2c0239ad53ed1fe5c173e1a1be9c",
+        "line_count": 22,
+        "head_line": "            int32_t fd = -1;",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "44-65"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "vsync_distributor.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_distributor.cpp",
+        "line_start": 168,
+        "line_end": 192,
+        "snippet_sha256": "b8de5c65418559617b969a4b930b919270774f6f879a6b0de1026b59bd3f2813",
+        "line_count": 25,
+        "head_line": "VsyncError VSyncConnection::GetReceiveFd(int32_t &fd)",
+        "locked_file_lines": 1521,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "168-192"
+      }
+    ],
+    "J-GFX-VSYNC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 92,
+        "line_end": 128,
+        "snippet_sha256": "18248c17fe6ea94d8b479b1652ee5e7efc1010817ad141abffe35d3e96931006",
+        "line_count": 37,
+        "head_line": "        case IVSYNC_CONNECTION_SET_UI_DVSYNC_SWITCH: {",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "92-128"
+      }
+    ],
+    "J-GFX-VSYNC-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "rel_path": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp",
+        "line_start": 44,
+        "line_end": 65,
+        "snippet_sha256": "702565e029075cc9b5863a3eeda033a113cd2c0239ad53ed1fe5c173e1a1be9c",
+        "line_count": 22,
+        "head_line": "            int32_t fd = -1;",
+        "locked_file_lines": 196,
+        "locked_at": "2026-12-29T14:07:25+0800",
+        "actual_range": "44-65"
+      }
+    ]
+  }
+}

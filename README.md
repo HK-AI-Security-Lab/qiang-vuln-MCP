@@ -20,7 +20,7 @@
 核心数据结构是一张**有向无环的逻辑推理图（Reasoning DAG）**：
 
 - **节点（Node）—— 带源码行号锚点的结构化命题**：
-  - **`F-*` 事实节点（Fact）**：记录源码或平台客观事实，包括**架构与入口事实**、已落实的**良性安全守卫（`benign_guard`，阻断误报）**、以及横向对比发现的**待证缺口（`code-gap`）**。
+  - **`F-*` 事实节点（Fact）**：记录源码或平台客观事实，覆盖四类源码事实：**入口攻击面与平台架构契约**、**业务状态/数据域与生命周期事实**、已落实的**良性安全守卫（`benign_guard`，阻断误报）**、以及横向对比发现的**待证缺口（`unverified`）**。
   - **`J-*` 推论节点（Judgment）**：由上游事实推导出的**归纳型业务不变量**或**演绎型风险结论**（另支持 `Q-*` 待查疑问、`D-*` 人工裁决辅助节点）。
 - **边（Edge / `deps`）——「前提 $\rightarrow$ 结论」逻辑依赖**：
   1. **上下文前提打包**：命中某条推论时，顺着 `deps` 逆向把它的全部上游前提一并召回，避免像传统向量检索（RAG）那样断章取义；
@@ -75,23 +75,27 @@ print(res["markdown"])  # 直接将这段带完整因果前提的 Markdown 拼�
 
 ```text
 rgraph-project/
-├── README.md                         # 项目原理、工作流设计原因与快速上手指南
+├── README.md                         # 项目原理、工作流与快速上手指南
 ├── pyproject.toml                    # 独立打包配置（pip install -e . 即装即用，仅依赖 PyYAML）
+├── .env.example                      # LLM 自动归纳接口环境变量配置模板
 ├── rgraph/                           # 核心 Python 引擎包
 │   ├── store.py / sqlite_store.py    # L0->L1->L2 三层继承加载器与单文件 SQLite 存储引擎
-│   ├── retrieval.py                  # 按代码符号/行号打分与带前提打包的知识切片器
-│   ├── scaffold.py                   # 陌生代码仓 30 秒一键开荒脚手架 (rgraph init)
-│   ├── drift.py                      # 目标代码改版后的锚点漂移检测与行号自动重定位
-│   ├── workbench.py / review.py      # 免看 YAML 的网页因果白板与人工点选签批服务
-│   ├── distill.py / events.py        # 可选的审计反馈提炼器与通用事件/SARIF 导入适配器
-│   └── scanner/                      # 插件化静态探针（内置 C++/Java/Go 探针 + 20 行 YAML 自定义规则探针）
-├── graphs/                           # 分层领域知识图谱与编译好的单文件 SQLite 库
+│   ├── retrieval.py                  # 四路锚点召回、分阶段偏置打分与贪心祖先闭包切片器
+│   ├── scaffold.py / miner.py        # 新仓一键开荒脚手架 (rgraph init) 与 LLM 业务不变量自动提炼器
+│   ├── drift.py                      # 目标代码改版后的 SHA-256 锚点漂移检测与失效传递
+│   ├── workbench.py / review.py      # 免 YAML 可视化推理白板服务与人工一键签批写回
+│   ├── distill.py / events.py        # 审计反馈蒸馏器与通用事件 / SARIF v2.1.0 导入适配器
+│   ├── scanner/                      # 多语言静态探针插件（C++ / Java / Go / 通用目录 + YAML 规则探针）
+│   └── _bundled/                     # 内置 L0/L1 通用底座、DAG 形式化校验脚本与看板前端模板
+├── graphs/                           # 分层领域知识图谱样例
 │   ├── common/                       # 跨仓库复用的 L0 通用安全公理与 L1 OpenHarmony SA 平台底座
-│   ├── ohos_bluetooth/               # 实例 1：蓝牙服务知识图谱 (84 节点 + SQLite + 网页白板)
-│   └── ohos_graphic2d/               # 实例 2：2D 图形服务知识图谱 (36 节点 + SQLite + 网页白板)
-├── probes/                           # 自定义外部业务规则探针示例（如报销审批申请人≠审批人规则）
-├── docs/                             # 详细架构设计说明书 (v2.0) 与双仓库多轮 A/B 对照实验报告
-└── tests/                            # 独立自动化单元测试套件 (13 项全链路单测)
+│   ├── ohos_bluetooth/               # 样例 1：C++ 蓝牙服务分层演进图谱与可视化白板
+│   ├── ohos_graphic2d/               # 样例 2：C++ 2D 渲染引擎跨仓复用图谱与可视化白板
+│   └── ohos_request_automined/       # 样例 3：Rust 后台传输服务零人工自动提炼图谱与白板
+├── probes/                           # 自定义外部业务红线 YAML 探针样例（如报销防自申自批规则）
+├── docs/                             # 核心架构与 8 仓库跨语言实验总报告（设计文档.md）
+├── examples/                         # 代表性轨迹分叉与多仓跨语言 A/B 对照实验详细报告
+└── tests/                            # 独立自动化单元测试套件（pytest 全链路校验）
 ```
 
 ---

@@ -67,6 +67,9 @@ class GraphStore(Protocol):
     def get_impacted_downstream(self, repo_id: str, node_id: str) -> list[str]:
         """Return all transitively dependent downstream node IDs along reverse deps."""
 
+    def list_repo_ids(self) -> list[str]:
+        return list(self._graphs.keys())
+
     def get_node(self, repo_id: str, node_id: str) -> dict[str, Any] | None:
         """Fetch a single node dictionary by ID."""
 
@@ -367,6 +370,9 @@ class YAMLGraphStore:
         data = self._graphs[repo_id]
         by_id = {n["id"]: n for n in data.get("nodes", []) if isinstance(n, dict) and "id" in n}
         return data, by_id
+
+    def list_repo_ids(self) -> list[str]:
+        return list(self._graphs.keys())
 
     def get_node(self, repo_id: str, node_id: str) -> dict[str, Any] | None:
         _, by_id = self._get_graph(repo_id)

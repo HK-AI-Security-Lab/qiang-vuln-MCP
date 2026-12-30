@@ -1,0 +1,133 @@
+{
+  "synced_at": "2026-12-29T15:05:09+0800",
+  "phase_label": "既有图形仓看板已同步 (Synced)",
+  "total_nodes": 36,
+  "l2_business_invariants_count": 1,
+  "benign_guards_count": 5,
+  "open_proof_obligations_count": 10,
+  "pending_staging_candidates": 10,
+  "l2_business_invariants": [
+    {
+      "id": "J-GFX-VER-01",
+      "domain": "rs-ipc-verifier",
+      "title": "AccessVerifier 中设为 hasPermission 为真的非特权命令不得无鉴权修改全局物理屏幕属性或跨进程资源",
+      "statement": "在 Rosen 连接服务的 51 个非特权开放 IPC 命令范围内，凡修改全局物理屏幕状态或按 64 位标识操作节点与字体缓存的命令，均须限制系统调用方身份或通过可信 remotePid_ 校验句柄归属。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-PLAT-ACCTOKEN-01",
+        "F-GFX-VER-01",
+        "F-GFX-VER-02"
+      ],
+      "evidence": "graphic_2d 全仓 AccessVerifier 非特权命令与 ExtractPid/remotePid_ 对比扫描记录: workspace/rgraph/ohos_graphic2d/scan_report.json"
+    }
+  ],
+  "benign_guards": [
+    {
+      "id": "F-PLAT-BINDER-01",
+      "layer": "L1",
+      "domain": "ipc-authz",
+      "title": "OpenHarmony Binder 的 ReadRemoteObject 返回经内核校验的对象句柄且无法跨进程伪造他人引用",
+      "evidence": "OpenHarmony communication_ipc Binder 驱动内核句柄表隔离机制 (阻断按 AsObject 键注销的假阳性误报)"
+    },
+    {
+      "id": "F-GFX-SVC-02",
+      "layer": "L2",
+      "domain": "rs-service-conn",
+      "title": "REPORT_EVENT_GAMESTATE 在 AccessVerifier 中强制校验 IsSystemCalling 拦截非系统进程",
+      "evidence": "rosen/modules/render_service/core/transaction/rs_iclient_to_service_connection_ipc_interface_code_access_verifier.cpp (REPORT_EVENT_GAMESTATE -> IsSystemCalling); rs_client_to_service_connection_stub.cpp:370-378"
+    },
+    {
+      "id": "F-GFX-RND-02",
+      "layer": "L2",
+      "domain": "rs-render-conn",
+      "title": "MARK_WEB_NODE 与 CLEAN_DELEGATE_BUFFER_CMD 在连接实现层通过可信 remotePid_ 严格校验节点归属",
+      "evidence": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp:869-968 (防单看 Stub 层误报跨进程节点劫持)"
+    },
+    {
+      "id": "F-GFX-RND-03",
+      "layer": "L2",
+      "domain": "rs-render-conn",
+      "title": "RSTransactionDataCallbackManager 强制限制回调容器容量上限并绑定连接级 remotePid_",
+      "evidence": "rosen/modules/render_service/core/transaction/rs_client_to_render_connection.cpp:623-632; render_service_base/src/transaction/rs_transaction_data_callback_manager.cpp:22,55-68 (MAX_TRANSACTION_DATA_CALLBACKS=65535)"
+    },
+    {
+      "id": "F-GFX-DE-01",
+      "layer": "L2",
+      "domain": "rs-vsync-de",
+      "title": "RSDisplayEngineControlStub 对全部命令强制执行 IsSystemCalling 且代理获取接口亦为系统专属",
+      "evidence": "rosen/modules/render_service_base/src/display_engine/transaction/rs_idisplay_engine_control_ipc_interface_code_access_verifier.cpp:25-47; rs_display_engine_control_stub.cpp:32-45"
+    }
+  ],
+  "open_proof_obligations": [
+    {
+      "id": "F-GAP-GFX-DUALSCREEN",
+      "domain": "rs-service-conn",
+      "status": "unverified",
+      "title": "SetDualScreenState 从 Stub 到底层 RSScreen 全链路无二次系统权限或屏幕归属校验即下发硬件显示属性",
+      "evidence": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:1299-1319; rs_client_to_service_connection.cpp:1076-1083; screen_manager/rs_screen_manager.cpp:990-999"
+    },
+    {
+      "id": "F-GAP-GFX-ONEWAY-TYPEFACE",
+      "domain": "rs-service-conn",
+      "status": "unverified",
+      "title": "UNREGISTER_TYPEFACE 无需读取回复且 RSTypefaceCache 存在高 32 位 PID 为 0 的全局或预载字体项",
+      "evidence": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:304-307,2326-2341"
+    },
+    {
+      "id": "J-GFX-SVC-01",
+      "domain": "rs-service-conn",
+      "status": "conditional",
+      "title": "任意零权限普通应用可调用 SET_DUAL_SCREEN_STATE 篡改物理主屏幕的双屏硬件显示状态",
+      "evidence": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:1299-1319; screen_manager/rs_screen.cpp:712-730"
+    },
+    {
+      "id": "J-GFX-SVC-02",
+      "domain": "rs-service-conn",
+      "status": "conditional",
+      "title": "普通应用发送 TF_ASYNC 单向 IPC 请求可令 callingPid 为 0 从而绕过 IsValidCallingPid 操作 PID 0 资源",
+      "evidence": "rosen/modules/render_service/main/render_server/transaction/zidl/rs_client_to_service_connection_stub.cpp:304-307,2326-2341"
+    },
+    {
+      "id": "F-GAP-GFX-CAMROT",
+      "domain": "rs-render-conn",
+      "status": "unverified",
+      "title": "SetLogicalCameraRotationCorrection 无调用方鉴权即修改全局屏幕节点且枚举上界判断漏拦 INVALID_SCREEN_ROTATION",
+      "evidence": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp:1660-1680; rs_client_to_render_connection.cpp:752-759; rs_render_pipeline_agent.cpp:1007-1025"
+    },
+    {
+      "id": "J-GFX-RND-01",
+      "domain": "rs-render-conn",
+      "status": "conditional",
+      "title": "任意零权限普通应用可调用 SET_LOGICAL_CAMERA_ROTATION_CORRECTION 篡改全局屏幕相机旋转校正及写入非法枚举值",
+      "evidence": "rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp:1660-1680; rs_render_pipeline_agent.cpp:1007-1025"
+    },
+    {
+      "id": "F-GAP-GFX-VSYNC-PERM",
+      "domain": "rs-vsync-de",
+      "status": "unverified",
+      "title": "VSyncConnectionStub 的 IVSYNC_CONNECTION_SET_UI_DVSYNC_SWITCH 未调用 CheckCallingPermission 亦允许伪造 INNER 来源",
+      "evidence": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:92-124; vsync_distributor.cpp:1267-1272"
+    },
+    {
+      "id": "F-GAP-GFX-VSYNC-FD",
+      "domain": "rs-vsync-de",
+      "status": "unverified",
+      "title": "VSyncConnectionStub::GET_RECEIVE_FD 在写回 Parcel 失败早退时未调用 CloseReceiveFd 释放服务端套接字描述符",
+      "evidence": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:44-65; vsync_distributor.cpp:168-192"
+    },
+    {
+      "id": "J-GFX-VSYNC-01",
+      "domain": "rs-vsync-de",
+      "status": "conditional",
+      "title": "普通客户端可通过 VSyncConnection 无鉴权调用 SET_UI_DVSYNC_SWITCH 并伪造内部来源篡改 DVSync 状态",
+      "evidence": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:92-128"
+    },
+    {
+      "id": "J-GFX-VSYNC-02",
+      "domain": "rs-vsync-de",
+      "status": "conditional",
+      "title": "VSyncConnectionStub::GET_RECEIVE_FD 在写回复 Parcel 失败早退分支遗漏关闭服务端接收套接字引用",
+      "evidence": "rosen/modules/composer/vsync/src/vsync_connection_stub.cpp:44-65"
+    }
+  ]
+}
