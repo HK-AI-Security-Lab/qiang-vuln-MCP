@@ -1,0 +1,739 @@
+{
+  "lock_version": 1,
+  "locked_at": "2026-12-29T22:59:19+0800",
+  "graph_yaml": "rg-repo-request-request.yaml",
+  "repo_root": "workspace/targetRepo_request_request-master",
+  "locked_node_count": 48,
+  "locked_anchor_count": 48,
+  "unresolved_on_lock": [
+    {
+      "node_id": "F-INIT-SCAN-01",
+      "raw_path": "ohos_request_automined/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    }
+  ],
+  "nodes": {
+    "F-FWKNATIV-GRD-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/common/permission_check.rs",
+        "rel_path": "frameworks/ets/ani/cache_download/src/common/permission_check.rs",
+        "line_start": 24,
+        "line_end": 34,
+        "snippet_sha256": "6dbbd292e1b048fddb55b2217e678cd00fffbc9bb8289a8f1c651db357e8c70f",
+        "line_count": 11,
+        "head_line": "",
+        "locked_file_lines": 34,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "24-34"
+      }
+    ],
+    "F-FWKNATIV-GRD-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "F-FWKNATIV-GRD-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 38,
+        "line_end": 68,
+        "snippet_sha256": "b7b6a62f65ffac01cfd0c37a760be6aa24f187e8e743e82711f036cf7976b09b",
+        "line_count": 31,
+        "head_line": "const AREA1: &str = \"/data/storage/el1/base\";",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "38-68"
+      }
+    ],
+    "F-COMMON-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "F-COMMON-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 38,
+        "line_end": 50,
+        "snippet_sha256": "0ec715e31cc93bac1d71b82d7c30e999e54cfd296842a676cb2a5595b8f4a3c9",
+        "line_count": 13,
+        "head_line": "const AREA1: &str = \"/data/storage/el1/base\";",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "38-50"
+      }
+    ],
+    "F-COMMON-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 52,
+        "line_end": 67,
+        "snippet_sha256": "cf6c9bc5e2c58cdd1a75b99430c5a657958326fb2890dc684e981a8c190d256e",
+        "line_count": 16,
+        "head_line": "/// Manages file access permissions for task paths.",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "52-67"
+      }
+    ],
+    "F-SVCSERVI-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 96,
+        "line_end": 99,
+        "snippet_sha256": "e0cf3ef3548970776a17e0a63d3e82415949077e88358cdaf7fabe1f44453d5c",
+        "line_count": 4,
+        "head_line": "    pub(crate) fn check_task_app_uid(&self, task_id: u32, app_uid: u64) -> bool {",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "96-99"
+      }
+    ],
+    "F-SVCSERVI-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 114,
+        "line_end": 124,
+        "snippet_sha256": "68ffbde4b717a6a186ffe07a3e07072189ed4a6d1252e881c5b7de32f02cb98f",
+        "line_count": 11,
+        "head_line": "    /// # Notes",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "114-124"
+      }
+    ],
+    "F-SVCSERVI-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 183,
+        "line_end": 202,
+        "snippet_sha256": "dedd4ac4a0860919ea51dc4177409a1fae309abc0ff44d0416ba1d0278730963",
+        "line_count": 20,
+        "head_line": "            interface::UNSUBSCRIBE => self.unsubscribe(data, reply),",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "183-202"
+      }
+    ],
+    "F-SVCMANAG-GRD-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 55,
+        "snippet_sha256": "a9eeb449065baecf3965ea71bfd8848f3a2ae0047f31a1f6c38e93c568c11e3a",
+        "line_count": 25,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-55"
+      }
+    ],
+    "F-SVCMANAG-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 42,
+        "line_end": 50,
+        "snippet_sha256": "83e8f0bbe05183cd0992ab93904c10fa33c7bcfc356eea4436ff343ff27e907b",
+        "line_count": 9,
+        "head_line": "pub(crate) fn get_task(task_id: u32, token: String) -> Option<TaskConfig> {",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "42-50"
+      }
+    ],
+    "F-SVCMANAG-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 201,
+        "line_end": 209,
+        "snippet_sha256": "c12a8194f954b5ecc97dbc9fed0140f4750567faadd65553a5cd8391a98c038f",
+        "line_count": 9,
+        "head_line": "        let task_action = info.action();",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "201-209"
+      }
+    ],
+    "F-INCLUDE-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/include/account.h",
+        "rel_path": "services/include/account.h",
+        "line_start": 63,
+        "line_end": 75,
+        "snippet_sha256": "f71353ab0a348fc8e200b7e7c8f92962fe29c44a43722474b62b5e83a9f5771e",
+        "line_count": 13,
+        "head_line": "inline ErrCode GetBackgroundOsAccounts(rust::vec<int> &accounts)",
+        "locked_file_lines": 93,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "63-75"
+      }
+    ],
+    "F-INCLUDE-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/include/runcount_observer.h",
+        "rel_path": "services/include/runcount_observer.h",
+        "line_start": 21,
+        "line_end": 25,
+        "snippet_sha256": "b3d83e8654e3b84be021ea39a40113af86b89bad96d92b69c7dd59b54b3a5127",
+        "line_count": 5,
+        "head_line": "namespace OHOS::Request {",
+        "locked_file_lines": 46,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "21-25"
+      }
+    ],
+    "F-INCLUDE-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/include/account.h",
+        "rel_path": "services/include/account.h",
+        "line_start": 54,
+        "line_end": 56,
+        "snippet_sha256": "925853131f86427fb70a12e75fd9f3e9913ddd93633d2745701dc2a7dfe9150a",
+        "line_count": 3,
+        "head_line": "int RegistryAccountSubscriber(OS_ACCOUNT_SUBSCRIBE_TYPE type, rust::box<TaskManagerTx> task_manager,",
+        "locked_file_lines": 93,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "54-56"
+      }
+    ],
+    "F-SVCCXX-GRD-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "F-SVCCXX-GRD-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/common/permission_check.rs",
+        "rel_path": "frameworks/ets/ani/cache_download/src/common/permission_check.rs",
+        "line_start": 22,
+        "line_end": 34,
+        "snippet_sha256": "11c4fabb10c685af3bacff9b065cf7384b85ebebede8817b72b7be4f320d5472",
+        "line_count": 13,
+        "head_line": "#[cxx::bridge(namespace = \"OHOS::Request\")]",
+        "locked_file_lines": 34,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "22-34"
+      }
+    ],
+    "F-SVCCXX-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/account.cpp",
+        "rel_path": "services/src/cxx/account.cpp",
+        "line_start": 28,
+        "line_end": 46,
+        "snippet_sha256": "7a4f9dd754fb6aa8ed62562528c166cd952f58eee486a4f8c76d69aeeaaf61ea",
+        "line_count": 19,
+        "head_line": "SubscriberWrapper::SubscriberWrapper(OS_ACCOUNT_SUBSCRIBE_TYPE type, rust::box<TaskManagerTx> task_manager,",
+        "locked_file_lines": 85,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "28-46"
+      }
+    ],
+    "F-SVCCXX-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/bundle.cpp",
+        "rel_path": "services/src/cxx/bundle.cpp",
+        "line_start": 24,
+        "line_end": 61,
+        "snippet_sha256": "2427131eb3338eae2a21cc475f8bc261ed1afece892415f6235706d0d5b873a5",
+        "line_count": 38,
+        "head_line": "std::mutex appInfoMutex_;",
+        "locked_file_lines": 62,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "24-61"
+      }
+    ],
+    "F-SVCTASK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/task/ffi.rs",
+        "rel_path": "services/src/task/ffi.rs",
+        "line_start": 92,
+        "line_end": 122,
+        "snippet_sha256": "5b8cea0ea241b73607abab885b7e37233b3ef2761887b1d2d62b2be2a6c3a446",
+        "line_count": 31,
+        "head_line": "/// C-compatible representation of common task configuration data.",
+        "locked_file_lines": 631,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "92-122"
+      }
+    ],
+    "F-SVCTASK-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/task/ffi.rs",
+        "rel_path": "services/src/task/ffi.rs",
+        "line_start": 365,
+        "line_end": 371,
+        "snippet_sha256": "96338a78eabc56ee8c4afed2a4bc0759fc5c9cac5c572ee1787b7dbb4ab27237",
+        "line_count": 7,
+        "head_line": "        #[cfg(feature = \"oh\")]",
+        "locked_file_lines": 631,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "365-371"
+      }
+    ],
+    "F-SVCTASK-GRD-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 47,
+        "snippet_sha256": "9aa402f0f0f94b28c8c4d8c3e933dbf2c90d6587049de63d2fc915f0eb6d8f5b",
+        "line_count": 17,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-47"
+      }
+    ],
+    "J-INV-FWKNATIV-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "J-INV-FWKNATIV-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 38,
+        "line_end": 68,
+        "snippet_sha256": "b7b6a62f65ffac01cfd0c37a760be6aa24f187e8e743e82711f036cf7976b09b",
+        "line_count": 31,
+        "head_line": "const AREA1: &str = \"/data/storage/el1/base\";",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "38-68"
+      }
+    ],
+    "J-INV-COMMON-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "J-INV-COMMON-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 42,
+        "line_end": 67,
+        "snippet_sha256": "cd011d46b56e5633dc0b5b702c17b88b0538015cbabe64ac7ede8b327e393732",
+        "line_count": 26,
+        "head_line": "/// Returns whether `path` is equal to or located beneath an application base",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "42-67"
+      }
+    ],
+    "J-INV-SVCSERVI-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 96,
+        "line_end": 124,
+        "snippet_sha256": "e850bea590684b2a879579a7df1f7569a27eb254842f50c7d33d464cae5fcbc3",
+        "line_count": 29,
+        "head_line": "    pub(crate) fn check_task_app_uid(&self, task_id: u32, app_uid: u64) -> bool {",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "96-124"
+      }
+    ],
+    "J-INV-SVCMANAG-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 196,
+        "line_end": 210,
+        "snippet_sha256": "6957515831b8749a24927ffc3b67c36e8896a3a84147a9353ed13581fecff5fd",
+        "line_count": 15,
+        "head_line": "                info!(\"TaskManger Query: no task found\");",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "196-210"
+      }
+    ],
+    "J-INV-INCLUDE-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/include/account.h",
+        "rel_path": "services/include/account.h",
+        "line_start": 63,
+        "line_end": 75,
+        "snippet_sha256": "f71353ab0a348fc8e200b7e7c8f92962fe29c44a43722474b62b5e83a9f5771e",
+        "line_count": 13,
+        "head_line": "inline ErrCode GetBackgroundOsAccounts(rust::vec<int> &accounts)",
+        "locked_file_lines": 93,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "63-75"
+      }
+    ],
+    "J-INV-INCLUDE-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/include/runcount_observer.h",
+        "rel_path": "services/include/runcount_observer.h",
+        "line_start": 21,
+        "line_end": 25,
+        "snippet_sha256": "b3d83e8654e3b84be021ea39a40113af86b89bad96d92b69c7dd59b54b3a5127",
+        "line_count": 5,
+        "head_line": "namespace OHOS::Request {",
+        "locked_file_lines": 46,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "21-25"
+      }
+    ],
+    "J-INV-SVCCXX-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/account.cpp",
+        "rel_path": "services/src/cxx/account.cpp",
+        "line_start": 28,
+        "line_end": 67,
+        "snippet_sha256": "b2fc131d53a724f131a2d7ecf10b8ad2ba5a1410e78375e25b44dd1ad336978f",
+        "line_count": 40,
+        "head_line": "SubscriberWrapper::SubscriberWrapper(OS_ACCOUNT_SUBSCRIBE_TYPE type, rust::box<TaskManagerTx> task_manager,",
+        "locked_file_lines": 85,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "28-67"
+      }
+    ],
+    "J-INV-SVCCXX-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 64,
+        "snippet_sha256": "2b6cc2c82194819b30b51730afc0f94dd6a44a2d34fdddbe1be7076934145c10",
+        "line_count": 34,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-64"
+      }
+    ],
+    "J-INV-SVCTASK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/task/ffi.rs",
+        "rel_path": "services/src/task/ffi.rs",
+        "line_start": 92,
+        "line_end": 122,
+        "snippet_sha256": "5b8cea0ea241b73607abab885b7e37233b3ef2761887b1d2d62b2be2a6c3a446",
+        "line_count": 31,
+        "head_line": "/// C-compatible representation of common task configuration data.",
+        "locked_file_lines": 631,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "92-122"
+      }
+    ],
+    "J-INV-SVCTASK-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/task/ffi.rs",
+        "rel_path": "services/src/task/ffi.rs",
+        "line_start": 365,
+        "line_end": 371,
+        "snippet_sha256": "96338a78eabc56ee8c4afed2a4bc0759fc5c9cac5c572ee1787b7dbb4ab27237",
+        "line_count": 7,
+        "head_line": "        #[cfg(feature = \"oh\")]",
+        "locked_file_lines": 631,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "365-371"
+      }
+    ],
+    "F-GAP-COMMON-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 44,
+        "line_end": 50,
+        "snippet_sha256": "928fd8d28a94b9748a3f3599e97f7c84829243240c8c3c3baaad77d68aff3e63",
+        "line_count": 7,
+        "head_line": "fn belongs_to_app_base_dir(path: &str) -> bool {",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "44-50"
+      }
+    ],
+    "J-GAP-COMMON-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/native/request_next/src/file/permission.rs",
+        "rel_path": "frameworks/native/request_next/src/file/permission.rs",
+        "line_start": 44,
+        "line_end": 50,
+        "snippet_sha256": "928fd8d28a94b9748a3f3599e97f7c84829243240c8c3c3baaad77d68aff3e63",
+        "line_count": 7,
+        "head_line": "fn belongs_to_app_base_dir(path: &str) -> bool {",
+        "locked_file_lines": 182,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "44-50"
+      }
+    ],
+    "F-GAP-SVCSERVI-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 114,
+        "line_end": 124,
+        "snippet_sha256": "68ffbde4b717a6a186ffe07a3e07072189ed4a6d1252e881c5b7de32f02cb98f",
+        "line_count": 11,
+        "head_line": "    /// # Notes",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "114-124"
+      }
+    ],
+    "J-GAP-SVCSERVI-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/service/stub.rs",
+        "rel_path": "services/src/service/stub.rs",
+        "line_start": 114,
+        "line_end": 124,
+        "snippet_sha256": "68ffbde4b717a6a186ffe07a3e07072189ed4a6d1252e881c5b7de32f02cb98f",
+        "line_count": 11,
+        "head_line": "    /// # Notes",
+        "locked_file_lines": 394,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "114-124"
+      }
+    ],
+    "F-GAP-SVCMANAG-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 184,
+        "line_end": 191,
+        "snippet_sha256": "e4c6130ee2dc989533c27f4cf4d67d4eda790ddf69511524b0b229ddeda8a26a",
+        "line_count": 8,
+        "head_line": "    pub(crate) fn query(&self, task_id: u32, action: Action) -> Option<TaskInfo> {",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "184-191"
+      }
+    ],
+    "J-GAP-SVCMANAG-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 184,
+        "line_end": 191,
+        "snippet_sha256": "e4c6130ee2dc989533c27f4cf4d67d4eda790ddf69511524b0b229ddeda8a26a",
+        "line_count": 8,
+        "head_line": "    pub(crate) fn query(&self, task_id: u32, action: Action) -> Option<TaskInfo> {",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "184-191"
+      }
+    ],
+    "F-GAP-SVCMANAG-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 82,
+        "line_end": 88,
+        "snippet_sha256": "5f15fd9fe533ffb5ad6d8fdbc2e0cd50803d72922e3c6c36e0618d9ad056ef25",
+        "line_count": 7,
+        "head_line": "    pub(crate) fn handle_query_event(&self, event: QueryEvent) {",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "82-88"
+      }
+    ],
+    "J-GAP-SVCMANAG-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/manage/query.rs",
+        "rel_path": "services/src/manage/query.rs",
+        "line_start": 82,
+        "line_end": 88,
+        "snippet_sha256": "5f15fd9fe533ffb5ad6d8fdbc2e0cd50803d72922e3c6c36e0618d9ad056ef25",
+        "line_count": 7,
+        "head_line": "    pub(crate) fn handle_query_event(&self, event: QueryEvent) {",
+        "locked_file_lines": 340,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "82-88"
+      }
+    ],
+    "F-GAP-SVCCXX-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/bundle.cpp",
+        "rel_path": "services/src/cxx/bundle.cpp",
+        "line_start": 26,
+        "line_end": 55,
+        "snippet_sha256": "0ed8e67d39f8f0666a23d5ca157a153456615bf7ac0d03765531432821bd8372",
+        "line_count": 30,
+        "head_line": "AppInfo GetNameAndIndex(int32_t uid)",
+        "locked_file_lines": 62,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "26-55"
+      }
+    ],
+    "J-GAP-SVCCXX-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/bundle.cpp",
+        "rel_path": "services/src/cxx/bundle.cpp",
+        "line_start": 26,
+        "line_end": 55,
+        "snippet_sha256": "0ed8e67d39f8f0666a23d5ca157a153456615bf7ac0d03765531432821bd8372",
+        "line_count": 30,
+        "head_line": "AppInfo GetNameAndIndex(int32_t uid)",
+        "locked_file_lines": 62,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "26-55"
+      }
+    ],
+    "F-GAP-SVCCXX-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/runcount_observer.cpp",
+        "rel_path": "services/src/cxx/runcount_observer.cpp",
+        "line_start": 18,
+        "line_end": 22,
+        "snippet_sha256": "d6bc1b5f587711900155ad3b33f2df19a3b55cb5740141a98663a4d487019a64",
+        "line_count": 5,
+        "head_line": "void RegisterRunCountCallback(RunCountCallback fun)",
+        "locked_file_lines": 22,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "18-22"
+      }
+    ],
+    "J-GAP-SVCCXX-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/src/cxx/runcount_observer.cpp",
+        "rel_path": "services/src/cxx/runcount_observer.cpp",
+        "line_start": 18,
+        "line_end": 22,
+        "snippet_sha256": "d6bc1b5f587711900155ad3b33f2df19a3b55cb5740141a98663a4d487019a64",
+        "line_count": 5,
+        "head_line": "void RegisterRunCountCallback(RunCountCallback fun)",
+        "locked_file_lines": 22,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "18-22"
+      }
+    ],
+    "F-GAP-SVCTASK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 47,
+        "snippet_sha256": "9aa402f0f0f94b28c8c4d8c3e933dbf2c90d6587049de63d2fc915f0eb6d8f5b",
+        "line_count": 17,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-47"
+      }
+    ],
+    "J-GAP-SVCTASK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "rel_path": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp",
+        "line_start": 31,
+        "line_end": 47,
+        "snippet_sha256": "9aa402f0f0f94b28c8c4d8c3e933dbf2c90d6587049de63d2fc915f0eb6d8f5b",
+        "line_count": 17,
+        "head_line": "bool CheckInternetPermission()",
+        "locked_file_lines": 66,
+        "locked_at": "2026-12-29T22:59:19+0800",
+        "actual_range": "31-47"
+      }
+    ]
+  }
+}

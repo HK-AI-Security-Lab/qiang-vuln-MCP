@@ -1,12 +1,6 @@
-# Harness examples
+# `rgraph` 实验结果与图谱样例说明
 
-首选示例是 `harness_with_security_intelligence_session.py`。它展示外部 Harness 如何：
+本分支仅附带两个代表性实验结果与对应图谱样例（保持仓库轻量纯文本）：
 
-1. 提供目标 Git 仓库、workspace 和知识源 YAML
-2. 自动准备/复用 Joern 与文档索引
-3. 启动两个持久 stdio MCP session
-4. 获取 12 个动态工具定义并交给自己的模型策略
-5. 在退出时关闭子进程并写入审计产物
-
-`knowledge/` 下放本机 PDF/Markdown 即可；Git 只跟踪公开示例
-`sample-security-notes.md`。
+1. **C++ SystemAbility 双分叉多轮重复对照实验**：[`01_bluetooth_trajectory_fork_ab_report.md`](./01_bluetooth_trajectory_fork_ab_report.md)（配套样例图谱：`../graphs/ohos_bluetooth/`）
+2. **多仓库跨语言（C++ / IDL / Rust / C）零人工自动建图与双分叉对照实验**：[`02_multi_repo_cross_language_ab_report.md`](./02_multi_repo_cross_language_ab_report.md)（配套 Rust 守护进程自动提炼图谱样例：`../graphs/ohos_request_automined/`）

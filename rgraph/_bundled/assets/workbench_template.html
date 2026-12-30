@@ -1,0 +1,2379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__ · 本仓业务不变量清单与人工签批工作台</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --surface-hover: #f8fafc;
+  --fg: #0f172a;
+  --fg-secondary: #334155;
+  --muted: #64748b;
+  --muted-light: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --primary-border: #c7d2fe;
+
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+  --emerald-border: #a7f3d0;
+
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+
+  --rose: #e11d48;
+  --rose-soft: #fff1f2;
+  --rose-border: #fecdd3;
+
+  --slate-badge: #475569;
+  --slate-soft: #f1f5f9;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
+}
+
+html.dark {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-subtle: #1e293b;
+  --surface-hover: #1a2333;
+  --fg: #f1f5f9;
+  --fg-secondary: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-light: #64748b;
+  --border: #1e293b;
+  --border-strong: #334155;
+
+  --primary: #818cf8;
+  --primary-hover: #6366f1;
+  --primary-soft: rgba(99, 102, 241, 0.14);
+  --primary-border: rgba(129, 140, 248, 0.3);
+
+  --emerald: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.13);
+  --emerald-border: rgba(52, 211, 153, 0.28);
+
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.13);
+  --amber-border: rgba(251, 191, 36, 0.28);
+
+  --rose: #fb7185;
+  --rose-soft: rgba(244, 63, 94, 0.13);
+  --rose-border: rgba(251, 113, 133, 0.28);
+
+  --slate-badge: #cbd5e1;
+  --slate-soft: #1e293b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ── Single 54px Minimalist Top Bar (shadcn / Linear style) ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 54px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.brand-name {
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+.brand-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.exp-switcher {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 13.5px;
+  border-radius: 8px;
+  padding: 5px 10px;
+  max-width: 400px;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.exp-switcher:hover, .exp-switcher:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.main-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+.main-tab {
+  border: 0;
+  background: transparent;
+  padding: 5px 14px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.main-tab:hover { color: var(--fg); }
+.main-tab.active {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-xs);
+  font-weight: 600;
+}
+.tab-count {
+  font-size: 11.5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.main-tab.active .tab-count {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tab-count.has-pending {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  font-weight: 600;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-secondary);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #ffffff;
+}
+.btn-emerald {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #ffffff;
+}
+.btn-emerald:hover:not(:disabled) {
+  filter: brightness(0.95);
+  color: #ffffff;
+}
+.btn-soft-emerald {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald);
+}
+.btn-soft-emerald:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--emerald-soft) 75%, var(--emerald-border));
+  color: var(--emerald);
+}
+.btn-soft-primary {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+.btn-soft-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-soft) 75%, var(--primary-border));
+  color: var(--primary);
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover {
+  background: var(--surface-subtle);
+  border-color: transparent;
+  color: var(--fg);
+}
+.btn-toggle-active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+/* ── Badges / Pills ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8.5px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge-rule {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+.badge-guard {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-border);
+}
+.badge-risk {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+.badge-fact {
+  background: var(--slate-soft);
+  color: var(--slate-badge);
+  border: 1px solid var(--border);
+}
+.badge-danger {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid var(--rose-border);
+}
+.mono-id {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── View Containers ── */
+.view-pane { display: none; }
+.view-pane.active { display: block; }
+
+/* ── VIEW 1: Business Rule Directory (Notion / Linear Low-Density List) ── */
+.directory-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.module-sidebar {
+  position: sticky;
+  top: 78px;
+}
+.sidebar-caption {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  padding: 0 10px 8px;
+}
+.module-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+}
+.module-nav-btn {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--fg-secondary);
+  font-size: 13.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.12s ease;
+}
+.module-nav-btn:hover { background: var(--surface-subtle); color: var(--fg); }
+.module-nav-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--border);
+}
+.module-nav-cnt {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.directory-main {
+  min-width: 0;
+  max-width: 860px;
+}
+
+.page-intro {
+  margin-bottom: 18px;
+}
+.page-intro h1 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.page-intro p {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-top: 4px;
+}
+.inline-summary-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12.8px;
+  color: var(--muted);
+}
+.inline-summary-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.filter-pill:hover { color: var(--fg); border-color: var(--border-strong); }
+.filter-pill.active {
+  background: var(--fg);
+  color: var(--surface);
+  border-color: var(--fg);
+}
+
+.search-box {
+  position: relative;
+  min-width: 220px;
+}
+.search-box input {
+  width: 100%;
+  padding: 6px 12px 6px 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-box input:focus { border-color: var(--primary); }
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-light);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+
+.domain-group {
+  margin-bottom: 30px;
+}
+.domain-group-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.domain-group-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.domain-group-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rule-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rule-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.rule-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.rule-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scope-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rule-card-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.rule-card-stmt {
+  font-size: 14px;
+  color: var(--fg-secondary);
+  line-height: 1.68;
+}
+.rule-card-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.text-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+.text-link-btn:hover { color: var(--primary); }
+
+.evidence-drawer {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  font-size: 12.8px;
+  color: var(--fg-secondary);
+}
+.evidence-drawer.open { display: block; }
+.evidence-row {
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+.evidence-row:last-child { margin-bottom: 0; }
+.evidence-label {
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 6px;
+}
+
+/* ── VIEW 2: Argilla-Style Single-Focus Approval Inbox ── */
+.inbox-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 110px;
+}
+
+.inbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.inbox-buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inbox-zero-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 52px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+  margin-top: 12px;
+}
+.inbox-zero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.inbox-zero-card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.inbox-zero-card p {
+  color: var(--muted);
+  max-width: 460px;
+  margin: 0 auto 22px;
+  font-size: 14px;
+}
+
+.focus-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: var(--shadow-sm);
+}
+.focus-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.focus-step-indicator {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.focus-title {
+  font-size: 18.5px;
+  font-weight: 650;
+  color: var(--fg);
+  line-height: 1.45;
+  margin: 12px 0 10px;
+}
+.focus-context-box {
+  background: var(--surface-subtle);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 13.8px;
+  color: var(--fg-secondary);
+  margin-bottom: 18px;
+  line-height: 1.65;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+.form-group label {
+  display: block;
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--fg-secondary);
+  margin-bottom: 6px;
+}
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--fg);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--primary);
+}
+.form-textarea {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.6;
+}
+
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+
+.focus-actions {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.focus-actions-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.commit-bar {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--fg);
+  color: var(--surface);
+  padding: 10px 16px 10px 20px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  display: none;
+  align-items: center;
+  gap: 14px;
+  font-size: 13.5px;
+}
+.commit-bar.visible { display: inline-flex; }
+
+/* ── VIEW 3: GoRules / React Flow Clean Scoped Causal Canvas ── */
+.graph-shell {
+  height: calc(100vh - 54px);
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  overflow: hidden;
+}
+.graph-sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 18px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.graph-legend {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.canvas-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  cursor: grab;
+  user-select: none;
+}
+.canvas-viewport.panning { cursor: grabbing; }
+
+.canvas-header-pill {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 15;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow-xs);
+  pointer-events: none;
+}
+.canvas-header-pill h3 {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.canvas-header-pill p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.canvas-zoom-controls {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 15;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  box-shadow: var(--shadow-xs);
+}
+.zoom-btn {
+  border: 0;
+  background: transparent;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+}
+.zoom-btn:hover { background: var(--surface-subtle); color: var(--fg); }
+
+.canvas-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.canvas-edges-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.flow-edge {
+  fill: none;
+  stroke: var(--muted-light);
+  stroke-width: 1.65;
+  transition: stroke 0.15s, opacity 0.15s;
+}
+.flow-edge.dashed { stroke-dasharray: 5 4; }
+.flow-edge.highlighted {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+}
+.flow-edge.co-premise {
+  stroke: var(--primary);
+  stroke-width: 1.65;
+  stroke-dasharray: 4 3;
+  opacity: 0.72;
+}
+.flow-edge.dimmed { opacity: 0.14; }
+
+.flow-col-header {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.flow-node {
+  position: absolute;
+  width: 276px;
+  min-height: 112px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--slate-badge);
+  border-radius: 10px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, opacity 0.15s ease;
+}
+.flow-node:hover {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-strong);
+}
+.flow-node.role-rule { border-left-color: var(--primary); }
+.flow-node.role-guard { border-left-color: var(--emerald); }
+.flow-node.role-risk { border-left-color: var(--amber); }
+.flow-node.selected {
+  outline: 2px solid var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.flow-node.co-premise {
+  border-color: var(--primary-border);
+  background: color-mix(in srgb, var(--surface) 94%, var(--primary-soft));
+  opacity: 0.92;
+}
+.flow-node.dimmed { opacity: 0.22; }
+
+.flow-node-type {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flow-node.role-rule .flow-node-type { color: var(--primary); }
+.flow-node.role-guard .flow-node-type { color: var(--emerald); }
+.flow-node.role-risk .flow-node-type { color: var(--amber); }
+
+.flow-node-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.42;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.flow-node-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Slide-over Node Detail Drawer (only visible on click) */
+.detail-drawer {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  bottom: 16px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  z-index: 25;
+  padding: 20px 22px;
+  overflow-y: auto;
+  display: none;
+}
+.detail-drawer.open { display: block; }
+
+/* Optional Engineering Modal (三层跨仓继承看板 & GC) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.layer-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+.layer-L0 { background: rgba(124, 58, 237, 0.12); color: #6d28d9; border-color: rgba(124, 58, 237, 0.25); }
+.layer-L1 { background: rgba(2, 132, 199, 0.12); color: #0369a1; border-color: rgba(2, 132, 199, 0.25); }
+.layer-L2 { background: var(--surface-subtle); color: var(--fg-secondary); border-color: var(--border); }
+[data-theme="dark"] .layer-L0 { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
+[data-theme="dark"] .layer-L1 { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+
+.arch-layer-box { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: border-color 0.15s; }
+.arch-layer-box:hover { border-color: var(--primary); }
+.arch-layer-hdr { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background: var(--surface); }
+.arch-layer-hdr:hover { background: var(--surface-subtle); }
+.arch-layer-nodes { border-top: 1px solid var(--border); background: var(--surface-subtle); padding: 8px 12px; display: none; max-height: 210px; overflow-y: auto; }
+.arch-layer-nodes.open { display: block; }
+.arch-node-item { padding: 6px 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.arch-node-item:hover { background: var(--surface); color: var(--primary); }
+
+.dev-only { display: none !important; }
+body.dev-mode .dev-only { display: inline-flex !important; }
+body.dev-mode div.dev-only { display: block !important; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  background: var(--fg);
+  color: var(--surface);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 860px) {
+  .directory-shell { grid-template-columns: 1fr; }
+  .module-sidebar { position: static; }
+  .graph-shell { grid-template-columns: 1fr; }
+  .graph-sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Single Slim 54px Top Bar -->
+<header class="topbar">
+  <div class="brand" id="brand-area">
+    <span class="brand-mark">RG</span>
+    <select id="exp-switcher" class="exp-switcher" aria-label="选择已完成的实验仓库" onchange="switchExperiment(this.value)" style="display:none;" title="切换查看所有已完成实验仓库的图谱与待确认候选"></select>
+    <span class="brand-name" id="hdr-repo-name">领域推理图谱</span>
+    <span class="brand-status-dot" id="hdr-live-dot" title="工作台已就绪"></span>
+  </div>
+
+  <nav class="main-tabs" aria-label="主视图切换">
+    <button type="button" class="main-tab active" data-view="rules" onclick="switchView('rules')">
+      <span>业务不变量清单</span>
+      <span class="tab-count" id="tab-cnt-rules">0</span>
+    </button>
+    <button type="button" class="main-tab" data-view="inbox" onclick="switchView('inbox')">
+      <span>人工签批队列</span>
+      <span class="tab-count" id="tab-cnt-inbox">0</span>
+    </button>
+    <button type="button" class="main-tab" data-view="graph" onclick="switchView('graph')">
+      <span>因果推理图谱</span>
+    </button>
+  </nav>
+
+  <div class="top-actions">
+    <button type="button" class="btn btn-ghost" id="btn-dev-toggle" onclick="toggleDevMode()" title="切换显示底层代码锚点、节点编号与三层跨仓继承信息">
+      研发详情
+    </button>
+    <button type="button" class="btn btn-ghost" onclick="openArchModal()" title="查看 L0 → L1 → L2 三层继承链路并点击浏览各层节点">
+      L0/L1/L2 三层架构
+    </button>
+    <button type="button" class="btn btn-primary" id="btn-top-save" style="display:none;" onclick="submitLiveReview()">
+      提交签批 (<span id="hdr-dec-cnt">0</span>)
+    </button>
+    <button type="button" class="btn btn-ghost" id="btn-theme" onclick="toggleTheme()" title="切换深浅色外观">
+      🌓
+    </button>
+  </div>
+</header>
+
+<!-- VIEW 1: Clean Notion/Linear Business Rule Directory (Default Landing) -->
+<main id="view-rules" class="view-pane active">
+  <div class="directory-shell">
+    <aside class="module-sidebar">
+      <div class="sidebar-caption">业务子域导航</div>
+      <div class="module-nav-list" id="rules-domain-nav"></div>
+    </aside>
+
+    <section class="directory-main">
+      <div class="page-intro">
+        <h1 id="rules-page-title">本仓业务不变量清单</h1>
+        <p id="rules-page-sub">汇集当前代码仓已编译生效的业务不变量、良性安全守卫与待证风险假设，支持按业务子域及图谱继承层级检索。</p>
+        <div class="inline-summary-line" id="rules-inline-summary"></div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div class="filter-pills" id="rules-role-pills">
+            <button type="button" class="filter-pill active" data-rf="focus">不变量与风险</button>
+            <button type="button" class="filter-pill" data-rf="rule">业务不变量</button>
+            <button type="button" class="filter-pill" data-rf="guard">良性安全守卫</button>
+            <button type="button" class="filter-pill" data-rf="risk">待证风险与假设</button>
+            <button type="button" class="filter-pill" data-rf="all">全部图谱节点</button>
+          </div>
+          <div class="filter-pills" id="rules-layer-pills" title="按 L0 / L1 / L2 图谱层级筛选">
+            <button type="button" class="filter-pill active" data-lf="ALL">全部层级</button>
+            <button type="button" class="filter-pill" data-lf="L0">L0 公理</button>
+            <button type="button" class="filter-pill" data-lf="L1">L1 平台</button>
+            <button type="button" class="filter-pill" data-lf="L2">L2 本仓</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="rules-search" placeholder="检索节点陈述、符号或代码锚点..." oninput="renderRulesDirectory()" />
+        </div>
+      </div>
+
+      <div id="rules-list-container"></div>
+    </section>
+  </div>
+</main>
+
+<!-- VIEW 2: Argilla-Style Single-Focus Approval Inbox (人工签批工作台) -->
+<main id="view-inbox" class="view-pane">
+  <div class="inbox-shell">
+    <div class="page-intro">
+      <h1>人工签批工作台</h1>
+      <p>审阅审计管线蒸馏回流的候选节点，签批结果将写入分层推理图谱并同步更新代码锚点索引。</p>
+    </div>
+
+    <div class="inbox-header">
+      <div class="inbox-buckets" id="inbox-bucket-pills"></div>
+      <button type="button" class="btn dev-only" onclick="exportDecisionsJson()">导出 JSON</button>
+    </div>
+
+    <div id="inbox-stage"></div>
+  </div>
+
+  <!-- Floating bottom save bar when draft decisions exist -->
+  <div class="commit-bar" id="commit-bar">
+    <span>已暂存 <strong id="bar-dec-cnt">0</strong> 项签批决议</span>
+    <button type="button" class="btn" style="padding:4px 10px;font-size:12.5px;" onclick="resetDecisions()">重置暂存</button>
+    <button type="button" class="btn btn-primary" style="padding:5px 14px;font-size:13px;" onclick="submitLiveReview()" id="bar-submit-btn">提交签批</button>
+  </div>
+</main>
+
+<!-- VIEW 3: GoRules / React Flow Clean Scoped Causal Canvas -->
+<main id="view-graph" class="view-pane">
+  <div class="graph-shell">
+    <aside class="graph-sidebar">
+      <div>
+        <div class="sidebar-caption">业务子域过滤</div>
+        <div class="module-nav-list" id="graph-domain-nav"></div>
+      </div>
+
+      <div class="graph-legend">
+        <div style="font-weight:600;color:var(--fg-secondary);margin-bottom:2px;">节点语义图例（自左向右因果推导）</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--slate-badge);"></span><span>代码事实 (Fact)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--emerald);"></span><span>良性安全守卫 (Benign Guard)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span><span>业务不变量 / 推导结论 (Judgment)</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span><span>待证风险 / 开放假设</span></div>
+      </div>
+    </aside>
+
+    <div class="canvas-viewport" id="canvas-viewport">
+      <div class="canvas-header-pill">
+        <h3 id="canvas-module-title">因果推理子图</h3>
+        <p id="canvas-module-sub">点击任意节点高亮上下游依赖与推导链路</p>
+      </div>
+
+      <div class="canvas-zoom-controls">
+        <button type="button" class="zoom-btn" onclick="zoomGraph(1/1.18)" title="缩小">－</button>
+        <button type="button" class="zoom-btn" id="zoom-pct" onclick="fitGraphViewport()" title="重置居中">100%</button>
+        <button type="button" class="zoom-btn" onclick="zoomGraph(1.18)" title="放大">＋</button>
+        <button type="button" class="zoom-btn" onclick="fitGraphViewport()">适配屏幕</button>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <svg class="canvas-edges-svg" id="canvas-edges"></svg>
+        <div id="canvas-nodes"></div>
+      </div>
+
+      <aside class="detail-drawer" id="graph-detail-drawer"></aside>
+    </div>
+  </div>
+</main>
+
+<!-- Engineering Detail Modal (三层跨仓继承看板 + 锚点健康度 + GC) -->
+<div class="modal-backdrop" id="arch-modal" onclick="if(event.target===this)closeArchModal()">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="font-size:17px;font-weight:650;">三层跨仓继承看板与底层引擎状态</h2>
+      <button type="button" class="btn btn-ghost" onclick="closeArchModal()">✕</button>
+    </div>
+    <div id="arch-modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = __WORKBENCH_JSON__;
+const STORAGE_KEY = "rgraph_decisions_" + (DATA.current_graph_slug || "default") + "_" + (DATA.patch_id || "default");
+let decisions = {};
+try { decisions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) { decisions = {}; }
+
+/* Friendly business names for common module slugs */
+const DOMAIN_LABELS = {
+  "ble-central": "BLE 扫描中心",
+  "ble-advertiser": "BLE 广播服务",
+  "gatt-client": "GATT 客户端",
+  "gatt-server": "GATT 服务端",
+  "avrcp-ct": "AVRCP 媒体控制",
+  "avrcp-tg": "AVRCP 媒体目标端",
+  "a2dp-src": "A2DP 音频发送",
+  "a2dp-snk": "A2DP 音频接收",
+  "hfp-ag": "HFP 通话网关",
+  "hfp-hf": "HFP 免提客户端",
+  "hid-host": "HID 外设主机",
+  "socket": "蓝牙 Socket 通道",
+  "host": "蓝牙主控服务",
+  "ipc-authz": "跨进程权限门禁",
+  "state-thread-ctx": "异步线程与身份上下文",
+  "lifecycle-core": "服务生命周期",
+  "parcel-quota": "资源配额与上限",
+  "render-service": "图形渲染服务",
+  "host-lifecycle": "主控服务生命周期",
+  "mac-privacy": "MAC 地址隐私映射",
+  "rs-ipc-verifier": "渲染 IPC 接口鉴权器",
+  "rs-render-conn": "渲染管线连接服务",
+  "rs-service-conn": "客户端服务主连接",
+  "rs-vsync-de": "垂直同步连接服务",
+  "cloud": "云端数据同步",
+  "data-fabric-address": "跨设备地址路由",
+  "data-share": "数据共享服务 (DataShare)",
+  "kvdb": "键值存储引擎 (KVDB)",
+  "kvstore-data": "分布式 KV 数据服务",
+  "object": "分布式数据对象",
+  "rdb": "关系型数据库服务 (RDB)",
+  "rdb-result-set": "RDB 结果集游标",
+  "adapt-utils": "系统适配与工具层",
+  "fwk-common": "客户端框架公共层",
+  "inner-dlp-parse": "DLP 加密文件解析",
+  "inner-dlp-permission": "DLP 权限沙箱核心",
+  "interfaces": "对外接口契约层",
+  "sa-common": "系统服务公共底座",
+  "application-manager": "企业应用管控插件",
+  "device-settings": "企业设备配置插件",
+  "edm-event-management": "企业事件订阅管理",
+  "edm-query-policy": "策略查询路由插件",
+  "edm-root": "EDM 核心管理服务",
+  "restrictions": "企业功能限制插件",
+  "utils": "基础通用工具层",
+  "core-authz": "核心权限与身份校验",
+  "frameworks": "客户端框架层",
+  "huks-standard": "HUKS 密钥会话核心",
+  "account-iam": "账号身份认证 (IAM)",
+  "accountmgr-root": "账号管理主服务",
+  "appaccount": "应用账号子系统",
+  "authorization-manager": "特权授权管理器",
+  "common": "公共基础模块",
+  "domain-account": "企业域账号服务",
+  "osaccount": "系统多用户管理",
+  "fwk-native": "原生客户端通信层",
+  "include": "公共头文件声明",
+  "svc-cxx": "Rust/C++ 跨语言桥接",
+  "svc-manage": "后台任务配额调度",
+  "svc-service": "上传下载 IPC 服务",
+  "svc-task": "传输任务状态机",
+  "order": "订单核心业务"
+};
+
+function friendlyDomain(slug) {
+  if (!slug) return "未分类模块";
+  if (DOMAIN_LABELS[slug]) return DOMAIN_LABELS[slug];
+  return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+/* Classify every graph node into 4 simple business categories */
+function classifyNode(n) {
+  if (n.role === "benign_guard") {
+    return { key: "guard", label: "良性安全守卫", badgeCls: "badge-guard", col: 0 };
+  }
+  if (n.status === "unverified" || n.status === "conditional" || n.kind === "question" || n.status === "open") {
+    return { key: "risk", label: n.kind === "question" ? "开放边界假设" : "待证风险推导", badgeCls: "badge-risk", col: 2 };
+  }
+  if (n.kind === "inference" && (n.derivation === "defeasible" || n.status === "verified")) {
+    return { key: "rule", label: n.derivation === "defeasible" ? "业务不变量" : "演绎推导结论", badgeCls: "badge-rule", col: 1 };
+  }
+  return { key: "fact", label: "代码事实", badgeCls: "badge-fact", col: 0 };
+}
+
+function friendlyScope(layer) {
+  if (layer === "L0") return "通用安全公理";
+  if (layer === "L1") return "平台共享底座";
+  return "本仓业务专属";
+}
+
+function friendlyDrift(st) {
+  if (st === "stale" || st === "upstream_stale") return { text: "代码已变更·需复核", cls: "badge-danger" };
+  if (st === "shifted") return { text: "代码行号微移", cls: "badge-risk" };
+  if (st === "ok") return { text: "代码锚点正常", cls: "badge-guard" };
+  return null;
+}
+
+/* ── Global State ── */
+let curView = "rules";
+let devMode = false;
+let selectedRulesDomain = "ALL";
+let selectedRulesRole = "focus";
+let selectedRulesLayer = "ALL";
+let expandedArchLayers = new Set(["L0"]);
+let expandedCards = new Set();
+
+let inboxBucket = "all";
+let inboxIdx = 0;
+let inboxEvidenceOpen = false;
+
+let selectedGraphDomain = "";
+let selectedGraphNodeId = null;
+let gScale = 1, gPanX = 40, gPanY = 40;
+
+const nodesById = Object.fromEntries((DATA.nodes || []).map(n => [n.id, n]));
+const childrenById = {};
+(DATA.nodes || []).forEach(n => {
+  (n.deps || []).forEach(d => {
+    (childrenById[d] = childrenById[d] || []).push(n.id);
+  });
+});
+
+/* Order domains: L2 business domains first, then shared L1/L0 domains */
+function orderedDomains() {
+  const map = new Map();
+  (DATA.nodes || []).forEach(n => {
+    const d = n.domain || "general";
+    if (!map.has(d)) map.set(d, { domain: d, total: 0, l2Count: 0, focusCount: 0 });
+    const rec = map.get(d);
+    rec.total++;
+    if ((n.layer || "L2") === "L2") rec.l2Count++;
+    if (classifyNode(n).key !== "fact") rec.focusCount++;
+  });
+  return Array.from(map.values()).sort((a, b) => (b.l2Count - a.l2Count) || (b.focusCount - a.focusCount) || a.domain.localeCompare(b.domain));
+}
+
+/* ── Top Bar & Mode Toggles ── */
+function switchExperiment(slug) {
+  if (!slug || slug === DATA.current_graph_slug) return;
+  const viewHash = (curView && curView !== "rules") ? ("#" + curView) : "";
+  if (DATA.live_server) {
+    window.location.href = "/?graph=" + encodeURIComponent(slug) + viewHash;
+  } else {
+    window.location.href = "../" + encodeURIComponent(slug) + "/rgraph-workbench.html" + viewHash;
+  }
+}
+
+function initHeader() {
+  const rawTitle = String(DATA.title || "领域推理图谱");
+  const cleanName = rawTitle.split("·")[0].trim() || rawTitle;
+  const repoEl = document.getElementById("hdr-repo-name");
+  repoEl.textContent = cleanName;
+  repoEl.title = rawTitle;
+
+  const exps = DATA.experiments || [];
+  const selEl = document.getElementById("exp-switcher");
+  if (selEl && exps.length > 1) {
+    selEl.innerHTML = exps.map(e => {
+      const sel = e.slug === DATA.current_graph_slug ? " selected" : "";
+      return `<option value="${esc(e.slug)}"${sel}>${esc(e.label)}（${e.node_count} 节点 · ${e.pending_count} 待签批）</option>`;
+    }).join("");
+    selEl.style.display = "inline-block";
+    repoEl.style.display = "none";
+  }
+
+  const dot = document.getElementById("hdr-live-dot");
+  dot.style.background = DATA.live_server ? "var(--emerald)" : "var(--amber)";
+  dot.title = DATA.live_server ? "实时服务已连接（保存直接生效）" : "离线快照预览模式";
+
+  const allNodes = DATA.nodes || [];
+  const ruleCnt = allNodes.filter(n => classifyNode(n).key === "rule").length;
+  const guardCnt = allNodes.filter(n => classifyNode(n).key === "guard").length;
+  const riskCnt = allNodes.filter(n => classifyNode(n).key === "risk").length;
+  const focusNodes = allNodes.filter(n => classifyNode(n).key !== "fact");
+
+  if (focusNodes.length === 0) {
+    selectedRulesRole = "all";
+    document.querySelectorAll("#rules-role-pills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.rf === "all"));
+  }
+
+  document.getElementById("rules-inline-summary").innerHTML = `
+    <span><i class="inline-summary-dot" style="background:var(--primary);"></i>业务不变量与推导 <strong>${ruleCnt}</strong> 项</span>
+    <span><i class="inline-summary-dot" style="background:var(--emerald);"></i>良性安全守卫 <strong>${guardCnt}</strong> 项</span>
+    <span><i class="inline-summary-dot" style="background:var(--amber);"></i>待证风险与假设 <strong>${riskCnt}</strong> 项</span>
+  `;
+
+  document.getElementById("tab-cnt-rules").textContent = focusNodes.length || allNodes.length;
+
+  const pendingCnt = (DATA.candidates || []).length;
+  const inboxBadge = document.getElementById("tab-cnt-inbox");
+  inboxBadge.textContent = pendingCnt;
+  inboxBadge.classList.toggle("has-pending", pendingCnt > 0);
+
+  const doms = orderedDomains();
+  if (doms.length > 0) selectedGraphDomain = doms[0].domain;
+
+  syncDecisionUI();
+}
+
+function toggleTheme() {
+  document.documentElement.classList.toggle("dark");
+}
+
+function toggleDevMode() {
+  devMode = !devMode;
+  document.body.classList.toggle("dev-mode", devMode);
+  document.getElementById("btn-dev-toggle").classList.toggle("btn-toggle-active", devMode);
+  renderRulesDirectory();
+  renderInboxView();
+  if (curView === "graph") renderGraphCanvas(false);
+}
+
+function switchView(view) {
+  curView = view;
+  document.querySelectorAll(".main-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === "view-" + view));
+  if (view === "rules") renderRulesDirectory();
+  if (view === "inbox") renderInboxView();
+  if (view === "graph") {
+    renderGraphSidebar();
+    renderGraphCanvas(true);
+  }
+}
+
+/* ── VIEW 1: Business Rule Directory ── */
+function matchesRulesFilter(n, query) {
+  const lyr = n.layer || "L2";
+  if (selectedRulesLayer !== "ALL" && lyr !== selectedRulesLayer) return false;
+  const cls = classifyNode(n);
+  if (selectedRulesRole === "focus" && cls.key === "fact") return false;
+  if (selectedRulesRole === "rule" && cls.key !== "rule") return false;
+  if (selectedRulesRole === "guard" && cls.key !== "guard") return false;
+  if (selectedRulesRole === "risk" && cls.key !== "risk") return false;
+  if (query) {
+    const hay = `${n.title || ""} ${n.statement || ""} ${n.domain || ""} ${friendlyDomain(n.domain)} ${n.id || ""} ${n.evidence || ""}`.toLowerCase();
+    if (!hay.includes(query)) return false;
+  }
+  return true;
+}
+
+function renderRulesDirectory() {
+  const query = (document.getElementById("rules-search").value || "").trim().toLowerCase();
+  const doms = orderedDomains();
+
+  const allMatching = (DATA.nodes || []).filter(n => matchesRulesFilter(n, query));
+  const cntByDom = {};
+  allMatching.forEach(n => { cntByDom[n.domain] = (cntByDom[n.domain] || 0) + 1; });
+
+  const navHtml = [
+    `<button type="button" class="module-nav-btn ${selectedRulesDomain === "ALL" ? "active" : ""}" onclick="selectedRulesDomain='ALL';renderRulesDirectory()">
+      <span>全部业务模块</span>
+      <span class="module-nav-cnt">${allMatching.length}</span>
+    </button>`
+  ].concat(doms.map(d => {
+    const c = cntByDom[d.domain] || 0;
+    return `<button type="button" class="module-nav-btn ${selectedRulesDomain === d.domain ? "active" : ""}" onclick="selectedRulesDomain='${esc(d.domain)}';renderRulesDirectory()">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(friendlyDomain(d.domain))}</span>
+      <span class="module-nav-cnt">${c}</span>
+    </button>`;
+  })).join("");
+  document.getElementById("rules-domain-nav").innerHTML = navHtml;
+
+  const visibleNodes = allMatching.filter(n => selectedRulesDomain === "ALL" || n.domain === selectedRulesDomain);
+  const container = document.getElementById("rules-list-container");
+
+  if (!visibleNodes.length) {
+    container.innerHTML = `
+      <div class="inbox-zero-card" style="padding:38px 24px;">
+        <h2 style="font-size:16px;">当前筛选条件下没有匹配的条目</h2>
+        <p style="margin-bottom:14px;">您可以切换到“全部条目”或清空搜索词查看完整内容。</p>
+        <button type="button" class="btn" onclick="setRulesLayerFilter('ALL');setRulesRoleFilter('all');document.getElementById('rules-search').value='';selectedRulesDomain='ALL';renderRulesDirectory()">显示全部条目</button>
+      </div>`;
+    return;
+  }
+
+  const roleRank = { rule: 0, guard: 1, risk: 2, fact: 3 };
+  const groups = [];
+  doms.forEach(d => {
+    const items = visibleNodes
+      .filter(n => (n.domain || "general") === d.domain)
+      .sort((a, b) => (roleRank[classifyNode(a).key] - roleRank[classifyNode(b).key]) || String(a.id).localeCompare(String(b.id)));
+    if (items.length) groups.push({ domain: d.domain, items });
+  });
+
+  container.innerHTML = groups.map(g => `
+    <div class="domain-group">
+      <div class="domain-group-header">
+        <span class="domain-group-title">${esc(friendlyDomain(g.domain))}</span>
+        <span class="domain-group-sub">${devMode ? esc(g.domain) + " · " : ""}共 ${g.items.length} 条</span>
+      </div>
+      <div class="rule-card-list">
+        ${g.items.map(n => renderRuleCard(n)).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderRuleCard(n) {
+  const cls = classifyNode(n);
+  const isOpen = expandedCards.has(n.id);
+  const deps = (n.deps || []).map(id => nodesById[id]).filter(Boolean);
+  const drift = devMode ? friendlyDrift(n.drift_status) : (n.drift_status === "stale" ? friendlyDrift("stale") : null);
+
+  return `
+    <article class="rule-card">
+      <div class="rule-card-top">
+        <div class="rule-card-badges">
+          <span class="layer-pill layer-${esc(n.layer || "L2")}">${esc(n.layer || "L2")}</span>
+          <span class="badge ${cls.badgeCls}">${cls.label}</span>
+          ${drift ? `<span class="badge ${drift.cls}">${drift.text}</span>` : ""}
+          ${devMode ? `<span class="mono-id">${esc(n.id)}</span>` : ""}
+        </div>
+        <span class="scope-hint">${friendlyScope(n.layer || "L2")}</span>
+      </div>
+
+      <h3 class="rule-card-title">${esc(n.title || n.statement)}</h3>
+      ${n.title && n.statement && n.title !== n.statement ? `<p class="rule-card-stmt">${esc(n.statement)}</p>` : ""}
+
+      <div class="rule-card-footer">
+        <button type="button" class="text-link-btn" onclick="toggleCardEvidence('${esc(n.id)}')">
+          <span>${isOpen ? "收起代码依据 ▴" : "查看代码位置与推导依据 ▾"}</span>
+        </button>
+        <button type="button" class="text-link-btn" onclick="jumpToGraphNode('${esc(n.domain)}', '${esc(n.id)}')">
+          <span>定位推理图谱 →</span>
+        </button>
+      </div>
+
+      <div class="evidence-drawer ${isOpen ? "open" : ""}" id="ev-${esc(n.id)}">
+        <div class="evidence-row">
+          <span class="evidence-label">代码位置:</span>
+          <span style="font-family:var(--font-mono);font-size:12px;">${esc(n.evidence || "通用架构规范（无特定单行锚点）")}</span>
+        </div>
+        ${deps.length ? `
+          <div class="evidence-row">
+            <span class="evidence-label">成立前提 (${deps.length}):</span>
+            ${deps.map(dn => `<span style="display:inline-block;margin-right:8px;">• ${esc(dn.title || dn.id)}</span>`).join("")}
+          </div>
+        ` : ""}
+        <div class="evidence-row">
+          <span class="evidence-label">内部编号:</span>
+          <span class="mono-id">${esc(n.id)}</span>
+          <span class="mono-id" style="margin-left:4px;">${esc(n.layer || "L2")} (${esc(n.source_graph || "")})</span>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function toggleCardEvidence(id) {
+  if (expandedCards.has(id)) expandedCards.delete(id);
+  else expandedCards.add(id);
+  renderRulesDirectory();
+}
+
+function setRulesRoleFilter(rf) {
+  selectedRulesRole = rf;
+  document.querySelectorAll("#rules-role-pills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.rf === rf));
+  renderRulesDirectory();
+}
+
+document.querySelectorAll("#rules-role-pills .filter-pill").forEach(b => {
+  b.addEventListener("click", () => setRulesRoleFilter(b.dataset.rf));
+});
+
+function setRulesLayerFilter(lf) {
+  selectedRulesLayer = lf;
+  document.querySelectorAll("#rules-layer-pills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.lf === lf));
+  if ((lf === "L0" || lf === "L1") && selectedRulesRole === "focus") {
+    selectedRulesRole = "all";
+    document.querySelectorAll("#rules-role-pills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.rf === "all"));
+  }
+  renderRulesDirectory();
+}
+
+document.querySelectorAll("#rules-layer-pills .filter-pill").forEach(b => {
+  b.addEventListener("click", () => setRulesLayerFilter(b.dataset.lf));
+});
+
+function filterLayerFromModal(lf) {
+  closeArchModal();
+  selectedRulesDomain = "ALL";
+  switchView("rules");
+  setRulesRoleFilter("all");
+  setRulesLayerFilter(lf);
+}
+
+function toggleArchLayerNodes(lf) {
+  if (expandedArchLayers.has(lf)) expandedArchLayers.delete(lf);
+  else expandedArchLayers.add(lf);
+  openArchModal();
+}
+
+function jumpToGraphNode(domain, nodeId) {
+  if (domain) selectedGraphDomain = domain;
+  selectedGraphNodeId = nodeId;
+  switchView("graph");
+  showGraphNodeDetail(nodeId);
+}
+
+/* ── VIEW 2: Argilla-Style Single-Focus Approval Inbox ── */
+const BUCKET_META = [
+  { key: "all", label: "全部候选" },
+  { key: "inv", label: "候选业务不变量" },
+  { key: "def", label: "候选缺陷节点" },
+  { key: "q",   label: "开放边界假设" },
+  { key: "grd", label: "候选良性守卫" },
+  { key: "history", label: "已签批归档" }
+];
+
+function getInboxList() {
+  if (inboxBucket === "history") return DATA.archived_candidates || [];
+  return (DATA.candidates || []).filter(c => inboxBucket === "all" || c._bucket === inboxBucket);
+}
+
+function friendlyCandidateType(c) {
+  if (c._bucket === "inv") return { label: "归纳候选 · 业务不变量", cls: "badge-rule" };
+  if (c._bucket === "def") return { label: "验证确认 · 候选缺陷节点", cls: "badge-risk" };
+  if (c._bucket === "q")   return { label: "跨边界前提 · 待确认假设", cls: "badge-risk" };
+  return { label: "误报驳回 · 候选良性守卫", cls: "badge-guard" };
+}
+
+function friendlyActionLabel(act) {
+  const map = {
+    approve: "已签批入图",
+    reject_as_guard: "已转为良性安全守卫",
+    answer_question: "已固化为代码事实",
+    discard: "已驳回归档"
+  };
+  return map[act] || act;
+}
+
+function renderInboxView() {
+  const allPending = DATA.candidates || [];
+  const allHist = DATA.archived_candidates || [];
+
+  const pillsHtml = BUCKET_META.filter(b => {
+    if (b.key === "all") return true;
+    if (b.key === "history") return allHist.length > 0;
+    return allPending.some(c => c._bucket === b.key);
+  }).map(b => {
+    const cnt = b.key === "all" ? allPending.length
+      : (b.key === "history" ? allHist.length : allPending.filter(c => c._bucket === b.key).length);
+    return `<button type="button" class="filter-pill ${inboxBucket === b.key ? "active" : ""}" onclick="inboxBucket='${b.key}';inboxIdx=0;inboxEvidenceOpen=false;renderInboxView()">
+      ${b.label} (${cnt})
+    </button>`;
+  }).join("");
+  document.getElementById("inbox-bucket-pills").innerHTML = pillsHtml;
+
+  const list = getInboxList();
+  const stage = document.getElementById("inbox-stage");
+
+  if (!list.length) {
+    const rulesCnt = (DATA.nodes || []).filter(n => classifyNode(n).key === "rule").length;
+    const guardsCnt = (DATA.nodes || []).filter(n => classifyNode(n).key === "guard").length;
+    stage.innerHTML = `
+      <div class="inbox-zero-card">
+        <div class="inbox-zero-icon">✓</div>
+        <h2>${inboxBucket === "history" ? "暂无历史签批归档记录" : "当前队列暂无待签批候选节点"}</h2>
+        <p>当前代码仓已有 <strong>${rulesCnt} 项业务不变量</strong> 与 <strong>${guardsCnt} 项良性安全守卫</strong> 编译生效。后续审计管线蒸馏产生的候选节点将自动进入此暂存队列。</p>
+        <div style="display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn btn-primary" onclick="switchView('rules')">查看业务不变量清单</button>
+          <button type="button" class="btn" onclick="switchView('graph')">查看因果推理图谱</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (inboxIdx >= list.length) inboxIdx = Math.max(0, list.length - 1);
+  const c = list[inboxIdx];
+  const isHist = inboxBucket === "history";
+  const d = decisions[c.candidate_id] || {};
+  const meta = friendlyCandidateType(c);
+  const curTitle = d.title ?? c.title ?? "";
+  const curStmt = d.answer_statement ?? d.guard_statement ?? d.statement ?? c.statement ?? "";
+  const curLayer = d.target_layer || c.target_layer || "L2";
+
+  const contextText = c._bucket === "q"
+    ? `审计管线在 ${c.fan_in_units || 1} 个分析单元中收敛至该跨边界前提假设（累计触发 ${c.total_mentions || 1} 次），需核实外部可达性或前置约束。`
+    : ((c.agent_finding_summary && c.agent_finding_summary !== curStmt) ? c.agent_finding_summary : "");
+
+  const hasCode = Boolean(c.code_snippet || (c.sample_agent_gaps && c.sample_agent_gaps.length));
+
+  let actionsHtml = "";
+  if (isHist) {
+    actionsHtml = `<span class="badge badge-fact">归档状态：${esc(c.state)} · 签批动作：${esc(friendlyActionLabel(c.resolution_action || "-"))}</span>`;
+  } else if (c._bucket === "inv") {
+    actionsHtml = `
+      <button type="button" class="btn btn-emerald" onclick="recordDecision('approve')">签批合入业务不变量</button>
+      <button type="button" class="btn" onclick="recordDecision('discard')">驳回丢弃</button>
+    `;
+  } else if (c._bucket === "def") {
+    actionsHtml = `
+      <button type="button" class="btn btn-emerald" onclick="recordDecision('approve')">签批合入缺陷推导节点</button>
+      <button type="button" class="btn btn-soft-primary" onclick="recordDecision('reject_as_guard')">转为良性安全守卫</button>
+      <button type="button" class="btn" onclick="recordDecision('discard')">驳回丢弃</button>
+    `;
+  } else if (c._bucket === "q") {
+    actionsHtml = `
+      <button type="button" class="btn btn-primary" onclick="recordDecision('answer_question')">固化为已核实代码事实</button>
+      <button type="button" class="btn" onclick="recordDecision('approve')">登记为待证假设节点</button>
+      <button type="button" class="btn" onclick="recordDecision('discard')">驳回丢弃</button>
+    `;
+  } else {
+    actionsHtml = `
+      <button type="button" class="btn btn-soft-emerald" onclick="recordDecision('reject_as_guard')">签批合入良性安全守卫</button>
+      <button type="button" class="btn" onclick="recordDecision('discard')">驳回丢弃</button>
+    `;
+  }
+
+  stage.innerHTML = `
+    <div class="focus-card">
+      <div class="focus-progress-row">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge ${meta.cls}">${meta.label}</span>
+          <span class="badge badge-fact">${esc(friendlyDomain(c.domain))}</span>
+          ${c.hit_consistency ? `<span class="badge badge-guard">${/^[0-9/\s.]+$/.test(String(c.hit_consistency)) ? "多轮命中 " + esc(c.hit_consistency) : esc(c.hit_consistency)}</span>` : ""}
+          ${d.action ? `<span class="badge badge-rule">当前已选：${esc(friendlyActionLabel(d.action))}</span>` : ""}
+          ${devMode ? `<span class="mono-id">${esc(c.candidate_id)}</span>` : ""}
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="focus-step-indicator">第 ${inboxIdx + 1} / ${list.length} 项</span>
+          <button type="button" class="btn" style="padding:4px 10px;" ${inboxIdx === 0 ? "disabled" : ""} onclick="inboxIdx--;inboxEvidenceOpen=false;renderInboxView()">← 上一条</button>
+          <button type="button" class="btn" style="padding:4px 10px;" ${inboxIdx >= list.length - 1 ? "disabled" : ""} onclick="inboxIdx++;inboxEvidenceOpen=false;renderInboxView()">下一条 →</button>
+        </div>
+      </div>
+
+      <h2 class="focus-title">${esc(curTitle)}</h2>
+
+      ${contextText ? `<div class="focus-context-box">${esc(contextText)}</div>` : ""}
+
+      ${!isHist ? `
+        <div class="form-group">
+          <label>节点标题</label>
+          <input type="text" class="form-input" id="f-title" value="${esc(curTitle)}" />
+        </div>
+        <div class="form-group">
+          <label>${c._bucket === "q" ? "边界前提核实陈述 (Statement)" : "形式化约束或事实陈述 (Statement)"}</label>
+          <textarea class="form-textarea" id="f-stmt">${esc(curStmt)}</textarea>
+        </div>
+        <div class="form-group">
+          <label>目标图谱层级</label>
+          <select class="form-select" id="f-layer">
+            <option value="L2" ${curLayer === "L2" ? "selected" : ""}>L2 仓库专属层（仅当前代码仓隔离生效）</option>
+            <option value="L1" ${curLayer === "L1" ? "selected" : ""}>L1 平台框架层（同平台多仓库共享继承）</option>
+            <option value="L0" ${curLayer === "L0" ? "selected" : ""}>L0 通用公理层（跨系统安全公理复用）</option>
+          </select>
+        </div>
+      ` : `<p class="rule-card-stmt">${esc(curStmt)}</p>`}
+
+      <div style="margin-top:10px;">
+        <button type="button" class="text-link-btn" onclick="inboxEvidenceOpen=!inboxEvidenceOpen;renderInboxView()">
+          ${inboxEvidenceOpen ? "收起代码锚点与原始证据 ▴" : "展开代码锚点与原始证据 ▾"}
+        </button>
+        ${inboxEvidenceOpen ? `
+          <div class="evidence-drawer open" style="margin-top:8px;">
+            <div class="evidence-row"><span class="evidence-label">代码位置:</span><span style="font-family:var(--font-mono);font-size:12px;">${esc(c.evidence || c.file || "无")}</span></div>
+            ${hasCode ? `<pre class="code-block">${esc(c.code_snippet || (c.sample_agent_gaps || []).join("\n\n"))}</pre>` : ""}
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="focus-actions">
+        <div class="focus-actions-left">
+          ${actionsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function recordDecision(action) {
+  const list = getInboxList();
+  const c = list[inboxIdx];
+  if (!c) return;
+  const ttl = document.getElementById("f-title")?.value.trim() || c.title || "";
+  const stm = document.getElementById("f-stmt")?.value.trim() || c.statement || "";
+  const lyr = document.getElementById("f-layer")?.value || c.target_layer || "L2";
+
+  const rec = { candidate_id: c.candidate_id, action, target_layer: lyr, title: ttl, statement: stm };
+  if (action === "reject_as_guard") rec.guard_statement = stm;
+  if (action === "answer_question") rec.answer_statement = stm;
+  decisions[c.candidate_id] = rec;
+
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions)); } catch (e) {}
+  syncDecisionUI();
+  toast(`已记录选择：${friendlyActionLabel(action)}`);
+
+  if (inboxIdx < list.length - 1) {
+    inboxIdx++;
+    inboxEvidenceOpen = false;
+  }
+  renderInboxView();
+}
+
+function syncDecisionUI() {
+  const cnt = Object.values(decisions).filter(x => x && x.action).length;
+  document.getElementById("bar-dec-cnt").textContent = cnt;
+
+  const topBtn = document.getElementById("btn-top-save");
+  topBtn.style.display = cnt > 0 ? "inline-flex" : "none";
+  topBtn.innerHTML = `${DATA.live_server ? "提交签批" : "导出签批单"} (<span id="hdr-dec-cnt">${cnt}</span>)`;
+
+  const bar = document.getElementById("commit-bar");
+  bar.classList.toggle("visible", cnt > 0);
+  document.getElementById("bar-submit-btn").textContent = DATA.live_server ? "提交签批并重编译" : "导出签批 JSON";
+}
+
+function resetDecisions() {
+  decisions = {};
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  syncDecisionUI();
+  renderInboxView();
+  toast("已清空未保存的草稿");
+}
+
+function exportDecisionsJson() {
+  const arr = Object.values(decisions).filter(d => d && d.action);
+  if (!arr.length) { toast("当前还没有已选择的审核项"); return; }
+  const blob = new Blob([JSON.stringify({ decisions: arr }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "review_decisions.json";
+  a.click();
+  toast(`已导出 ${arr.length} 项审核结果`);
+}
+
+async function submitLiveReview() {
+  const arr = Object.values(decisions).filter(d => d && d.action);
+  if (!arr.length) { switchView("inbox"); return; }
+  if (!DATA.live_server) { exportDecisionsJson(); return; }
+  try {
+    const qs = DATA.current_graph_slug ? ("?graph=" + encodeURIComponent(DATA.current_graph_slug)) : "";
+    const resp = await fetch("/api/apply-review" + qs, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decisions: arr }),
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || "保存失败");
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    toast(`已签批合入 ${res.applied} 个图谱节点，正在刷新...`);
+    setTimeout(() => location.reload(), 850);
+  } catch (e) {
+    toast("保存失败：" + e.message);
+  }
+}
+
+async function runLiveGc() {
+  if (!DATA.live_server) {
+    toast("离线快照模式请在终端运行 rgraph gc");
+    return;
+  }
+  try {
+    const qs = DATA.current_graph_slug ? ("?graph=" + encodeURIComponent(DATA.current_graph_slug)) : "";
+    const resp = await fetch("/api/gc-staging" + qs, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const res = await resp.json();
+    if (!resp.ok) throw new Error(res.error || "清理失败");
+    toast(`清理完成：归档 ${res.reconciled_applied} 项，清理过期 ${res.expired_by_ttl + res.expired_missing_file} 项`);
+    setTimeout(() => location.reload(), 850);
+  } catch (e) {
+    toast("清理失败：" + e.message);
+  }
+}
+
+/* ── VIEW 3: GoRules / React Flow Clean Scoped Causal Canvas ── */
+function renderGraphSidebar() {
+  const doms = orderedDomains();
+  if (!selectedGraphDomain && doms.length) selectedGraphDomain = doms[0].domain;
+
+  const html = doms.map(d => `
+    <button type="button" class="module-nav-btn ${selectedGraphDomain === d.domain ? "active" : ""}" onclick="selectGraphModule('${esc(d.domain)}')">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(friendlyDomain(d.domain))}</span>
+      <span class="module-nav-cnt">${d.total}</span>
+    </button>
+  `).concat([
+    `<div style="margin:6px 0;border-top:1px solid var(--border);"></div>`,
+    `<button type="button" class="module-nav-btn ${selectedGraphDomain === "ALL" ? "active" : ""}" onclick="selectGraphModule('ALL')">
+      <span>查看全仓总览</span>
+      <span class="module-nav-cnt">${(DATA.nodes || []).length}</span>
+    </button>`
+  ]).join("");
+  document.getElementById("graph-domain-nav").innerHTML = html;
+}
+
+function selectGraphModule(dom) {
+  selectedGraphDomain = dom;
+  selectedGraphNodeId = null;
+  closeGraphDrawer();
+  renderGraphSidebar();
+  renderGraphCanvas(true);
+}
+
+/* Collect module nodes + direct 1-hop upstream premises so causal arrows are complete without clutter */
+function getScopedGraphNodes() {
+  const all = DATA.nodes || [];
+  if (selectedGraphDomain === "ALL" || !selectedGraphDomain) return all;
+  const inMod = new Set(all.filter(n => n.domain === selectedGraphDomain).map(n => n.id));
+  const withDeps = new Set(inMod);
+  inMod.forEach(id => {
+    const n = nodesById[id];
+    (n?.deps || []).forEach(depId => { if (nodesById[depId]) withDeps.add(depId); });
+  });
+  return all.filter(n => withDeps.has(n.id));
+}
+
+let currentLayout = { positions: {}, width: 1000, height: 640 };
+
+function renderGraphCanvas(autoFit) {
+  const subNodes = getScopedGraphNodes();
+  const subSet = new Set(subNodes.map(n => n.id));
+
+  const titleEl = document.getElementById("canvas-module-title");
+  const subEl = document.getElementById("canvas-module-sub");
+  if (selectedGraphDomain === "ALL") {
+    titleEl.textContent = `全仓因果推理图谱（共 ${subNodes.length} 个节点）`;
+    subEl.textContent = "可从左侧按业务子域过滤，聚焦单模块局部因果推导子图";
+  } else {
+    titleEl.textContent = `${friendlyDomain(selectedGraphDomain)} · 因果推理子图`;
+    subEl.textContent = `当前子域及关联上游前提共 ${subNodes.length} 个节点 · 点击节点高亮上下游推导链`;
+  }
+
+  // Clean 3-column semantic causal layout: Col 0 (Facts & Benign Guards) -> Col 1 (Business Rules) -> Col 2 (Suspected Risks / Open Questions)
+  const cols = [[], [], []];
+  subNodes.forEach(n => {
+    const cls = classifyNode(n);
+    cols[cls.col].push(n);
+  });
+
+  cols.forEach(arr => arr.sort((a, b) => {
+    const aLocal = a.domain === selectedGraphDomain ? 0 : 1;
+    const bLocal = b.domain === selectedGraphDomain ? 0 : 1;
+    return (aLocal - bLocal) || String(a.id).localeCompare(String(b.id));
+  }));
+
+  const CARD_W = 276, CARD_H = 118, COL_GAP = 118, ROW_GAP = 24;
+  const START_X = 48, START_Y = 78;
+  const colTitles = ["① 代码事实与良性守卫 (F-*)", "② 业务不变量 (Defeasible J-*)", "③ 风险推导与待证假设"];
+
+  const positions = {};
+  const colHeadersHtml = [];
+  let activeColIdx = 0;
+  let maxBottom = 420;
+
+  [0, 1, 2].forEach(cIdx => {
+    const items = cols[cIdx];
+    if (!items.length) return;
+    const x = START_X + activeColIdx * (CARD_W + COL_GAP);
+    colHeadersHtml.push(`<div class="flow-col-header" style="left:${x}px;top:26px;">${colTitles[cIdx]} (${items.length})</div>`);
+    items.forEach((n, rIdx) => {
+      const y = START_Y + rIdx * (CARD_H + ROW_GAP);
+      positions[n.id] = { x, y, w: CARD_W, h: CARD_H };
+      if (y + CARD_H + 64 > maxBottom) maxBottom = y + CARD_H + 64;
+    });
+    activeColIdx++;
+  });
+
+  const totalW = Math.max(820, START_X + activeColIdx * (CARD_W + COL_GAP));
+  currentLayout = { positions, width: totalW, height: maxBottom };
+
+  const stageEl = document.getElementById("canvas-stage");
+  stageEl.style.width = totalW + "px";
+  stageEl.style.height = maxBottom + "px";
+
+  const lineage = new Set();
+  const downSet = new Set();
+  const coPremiseNodes = new Set();
+  const coPremiseEdges = new Set();
+
+  if (selectedGraphNodeId && subSet.has(selectedGraphNodeId)) {
+    const walkUp = id => {
+      if (lineage.has(id)) return;
+      lineage.add(id);
+      (nodesById[id]?.deps || []).forEach(d => { if (subSet.has(d)) walkUp(d); });
+    };
+    const walkDown = id => {
+      (childrenById[id] || []).forEach(ch => {
+        if (subSet.has(ch) && !downSet.has(ch)) {
+          downSet.add(ch);
+          lineage.add(ch);
+          walkDown(ch);
+        }
+      });
+    };
+    walkUp(selectedGraphNodeId);
+    walkDown(selectedGraphNodeId);
+
+    // Pull in co-premises required jointly by any downstream conclusion so single-premise clicks never look misleading
+    downSet.forEach(dId => {
+      (nodesById[dId]?.deps || []).forEach(depId => {
+        if (subSet.has(depId) && !lineage.has(depId)) {
+          coPremiseNodes.add(depId);
+          coPremiseEdges.add(depId + "->" + dId);
+        }
+      });
+    });
+  }
+  const hasSel = lineage.size > 0;
+
+  const svg = document.getElementById("canvas-edges");
+  svg.setAttribute("width", totalW);
+  svg.setAttribute("height", maxBottom);
+
+  const defs = `
+    <defs>
+      <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--muted-light)" />
+      </marker>
+      <marker id="arrow-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--primary)" />
+      </marker>
+    </defs>
+  `;
+
+  const edgePaths = [defs];
+  subNodes.forEach(target => {
+    const p2 = positions[target.id];
+    if (!p2) return;
+    (target.deps || []).forEach(srcId => {
+      const p1 = positions[srcId];
+      if (!p1) return;
+      const isHi = hasSel && lineage.has(srcId) && lineage.has(target.id);
+      const isCo = !isHi && hasSel && coPremiseEdges.has(srcId + "->" + target.id);
+      const isDim = hasSel && !isHi && !isCo;
+      const isDashed = !isCo && (target.derivation === "defeasible" || target.status === "conditional");
+      const marker = (isHi || isCo) ? "url(#arrow-hi)" : "url(#arrow-muted)";
+
+      let x1, y1, x2, y2, pathD;
+      if (p1.x < p2.x) {
+        x1 = p1.x + p1.w; y1 = p1.y + p1.h / 2;
+        x2 = p2.x - 2;    y2 = p2.y + p2.h / 2;
+        const dx = Math.max(44, (x2 - x1) * 0.5);
+        pathD = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      } else if (p1.x === p2.x) {
+        x1 = p1.x + p1.w; y1 = p1.y + p1.h / 2;
+        x2 = p2.x + p2.w; y2 = p2.y + p2.h / 2;
+        pathD = `M ${x1} ${y1} C ${x1 + 48} ${y1}, ${x2 + 48} ${y2}, ${x2} ${y2}`;
+      } else {
+        x1 = p1.x;        y1 = p1.y + p1.h / 2;
+        x2 = p2.x + p2.w; y2 = p2.y + p2.h / 2;
+        const dx = Math.max(44, (x1 - x2) * 0.45);
+        pathD = `M ${x1} ${y1} C ${x1 - dx} ${y1}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+      }
+      const edgeCls = ["flow-edge", isDashed ? "dashed" : "", isHi ? "highlighted" : "", isCo ? "co-premise" : "", isDim ? "dimmed" : ""].filter(Boolean).join(" ");
+      edgePaths.push(`<path class="${edgeCls}" d="${pathD}" marker-end="${marker}" />`);
+    });
+  });
+  svg.innerHTML = edgePaths.join("");
+
+  const nodesHtml = colHeadersHtml.concat(subNodes.map(n => {
+    const pos = positions[n.id];
+    if (!pos) return "";
+    const cls = classifyNode(n);
+    const isSel = n.id === selectedGraphNodeId;
+    const isCo = hasSel && coPremiseNodes.has(n.id);
+    const isDim = hasSel && !lineage.has(n.id) && !isCo;
+    const extDomain = selectedGraphDomain !== "ALL" && n.domain !== selectedGraphDomain;
+    const depCount = (n.deps || []).filter(d => subSet.has(d)).length;
+    const rightMeta = isCo
+      ? `<span class="badge badge-rule" style="padding:0 6px;font-size:10.5px;">共同前提</span>${devMode ? " " + esc(n.id) : ""}`
+      : (devMode ? (depCount > 1 ? `${esc(n.id)} · ${depCount}前提` : esc(n.id)) : (depCount > 1 ? `联合 ${depCount} 项前提` : (extDomain ? esc(friendlyDomain(n.domain)) : "")));
+
+    return `
+      <div class="flow-node role-${cls.key} ${isSel ? "selected" : ""} ${isCo ? "co-premise" : ""} ${isDim ? "dimmed" : ""}"
+           style="left:${pos.x}px;top:${pos.y}px;"
+           onclick="event.stopPropagation();onClickGraphCard('${esc(n.id)}')">
+        <div class="flow-node-type">
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span class="layer-pill layer-${esc(n.layer || "L2")}" style="padding:0 5px;font-size:10px;">${esc(n.layer || "L2")}</span><span>【${cls.label.split(" · ")[0]}】</span></span>
+          <span style="font-weight:400;color:var(--muted-light);">${rightMeta}</span>
+        </div>
+        <div class="flow-node-title">${esc(n.title || n.statement)}</div>
+        <div class="flow-node-desc">${esc(n.statement || "")}</div>
+      </div>
+    `;
+  })).join("");
+
+  document.getElementById("canvas-nodes").innerHTML = nodesHtml;
+  if (autoFit) fitGraphViewport();
+  else applyGraphTransform();
+}
+
+function onClickGraphCard(nodeId) {
+  selectedGraphNodeId = nodeId;
+  renderGraphCanvas(false);
+  showGraphNodeDetail(nodeId);
+}
+
+function showGraphNodeDetail(nodeId) {
+  const n = nodesById[nodeId];
+  const drawer = document.getElementById("graph-detail-drawer");
+  if (!n) { drawer.classList.remove("open"); return; }
+
+  const cls = classifyNode(n);
+  const ups = (n.deps || []).map(id => nodesById[id]).filter(Boolean);
+  const downs = (childrenById[n.id] || []).map(id => nodesById[id]).filter(Boolean);
+
+  drawer.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span class="badge ${cls.badgeCls}">${cls.label}</span>
+        <span class="badge badge-fact">${esc(friendlyDomain(n.domain))}</span>
+      </div>
+      <button type="button" class="btn btn-ghost" style="padding:2px 8px;" onclick="closeGraphDrawer()">✕</button>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:650;line-height:1.45;margin-bottom:10px;">${esc(n.title || n.id)}</h3>
+    <p style="font-size:13.8px;color:var(--fg-secondary);line-height:1.68;margin-bottom:16px;">${esc(n.statement || "")}</p>
+
+    ${ups.length ? `
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">上游依据与前提 (${ups.length})</div>
+        ${ups.map(u => `
+          <div style="padding:7px 10px;border-radius:7px;background:var(--surface-subtle);font-size:12.8px;margin-bottom:5px;cursor:pointer;" onclick="onClickGraphCard('${esc(u.id)}')">
+            <strong>${esc(u.title || u.id)}</strong>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    ${downs.length ? `
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">由此参与推导出的下游结论 (${downs.length})</div>
+        ${downs.map(dn => {
+          const otherCnt = Math.max(0, (dn.deps || []).length - 1);
+          return `
+          <div style="padding:7px 10px;border-radius:7px;background:var(--surface-subtle);font-size:12.8px;margin-bottom:5px;cursor:pointer;" onclick="onClickGraphCard('${esc(dn.id)}')">
+            <strong>${esc(dn.title || dn.id)}</strong>
+            ${otherCnt > 0 ? `<div style="font-size:11.5px;color:var(--primary);margin-top:2px;">需联合另外 ${otherCnt} 项共同前提推出</div>` : ""}
+          </div>
+          `;
+        }).join("")}
+      </div>
+    ` : ""}
+
+    <div style="padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);">
+      <div style="margin-bottom:6px;"><strong>生效范围：</strong>${friendlyScope(n.layer || "L2")} (${esc(n.layer || "L2")})</div>
+      <div style="margin-bottom:6px;word-break:break-all;"><strong>代码位置：</strong><span style="font-family:var(--font-mono);font-size:11.8px;">${esc(n.evidence || "通用规范")}</span></div>
+      <div><strong>内部编号：</strong><span class="mono-id">${esc(n.id)}</span></div>
+    </div>
+  `;
+  drawer.classList.add("open");
+}
+
+function closeGraphDrawer() {
+  selectedGraphNodeId = null;
+  document.getElementById("graph-detail-drawer").classList.remove("open");
+  if (curView === "graph") renderGraphCanvas(false);
+}
+
+/* Smooth Pan & Zoom on Graph Viewport */
+function applyGraphTransform() {
+  document.getElementById("canvas-stage").style.transform = `translate(${gPanX}px, ${gPanY}px) scale(${gScale})`;
+  document.getElementById("zoom-pct").textContent = Math.round(gScale * 100) + "%";
+}
+
+function zoomGraph(factor) {
+  const vp = document.getElementById("canvas-viewport");
+  const cx = vp.clientWidth / 2, cy = vp.clientHeight / 2;
+  const next = Math.min(1.6, Math.max(0.35, gScale * factor));
+  gPanX = cx - (cx - gPanX) * (next / gScale);
+  gPanY = cy - (cy - gPanY) * (next / gScale);
+  gScale = next;
+  applyGraphTransform();
+}
+
+function fitGraphViewport() {
+  const vp = document.getElementById("canvas-viewport");
+  if (!vp.clientWidth || !vp.clientHeight) return;
+  const pad = 48;
+  const sx = (vp.clientWidth - pad * 2) / Math.max(1, currentLayout.width);
+  const sy = (vp.clientHeight - pad * 2) / Math.max(1, currentLayout.height);
+  gScale = Math.min(1.05, Math.max(0.42, Math.min(sx, sy)));
+  gPanX = Math.max(24, (vp.clientWidth - currentLayout.width * gScale) / 2);
+  gPanY = Math.max(36, (vp.clientHeight - currentLayout.height * gScale) / 2);
+  applyGraphTransform();
+}
+
+(function bindCanvasPanZoom() {
+  const vp = document.getElementById("canvas-viewport");
+  let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+
+  vp.addEventListener("mousedown", e => {
+    if (e.target.closest(".flow-node") || e.target.closest(".detail-drawer") || e.target.closest(".canvas-zoom-controls")) return;
+    dragging = true; moved = false;
+    sx = e.clientX; sy = e.clientY; ox = gPanX; oy = gPanY;
+    vp.classList.add("panning");
+  });
+  window.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    gPanX = ox + dx; gPanY = oy + dy;
+    applyGraphTransform();
+  });
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    vp.classList.remove("panning");
+  });
+  vp.addEventListener("click", e => {
+    if (!moved && !e.target.closest(".flow-node") && !e.target.closest(".detail-drawer") && !e.target.closest(".canvas-zoom-controls")) {
+      if (selectedGraphNodeId) closeGraphDrawer();
+    }
+  });
+  vp.addEventListener("wheel", e => {
+    if (e.target.closest(".detail-drawer")) return;
+    e.preventDefault();
+    const rect = vp.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.09 : 1 / 1.09;
+    const next = Math.min(1.6, Math.max(0.35, gScale * factor));
+    gPanX = mx - (mx - gPanX) * (next / gScale);
+    gPanY = my - (my - gPanY) * (next / gScale);
+    gScale = next;
+    applyGraphTransform();
+  }, { passive: false });
+})();
+
+/* ── Engineering Modal (三层跨仓继承看板 & GC) ── */
+function openArchModal() {
+  const ds = DATA.drift_summary || {};
+  const sm = DATA.sync_meta || {};
+  const layers = DATA.layers || [];
+  document.getElementById("arch-modal-body").innerHTML = `
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+      点击任意一层可展开查看该层节点，或一键跳转至清单/逻辑图定位：
+    </p>
+    <div style="margin-bottom:18px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px;">分层继承链路（L0 → L1 → L2）</div>
+      ${layers.map(l => {
+        const lNodes = (DATA.nodes || []).filter(n => (n.layer || "L2") === l.layer);
+        const isExp = expandedArchLayers.has(l.layer);
+        return `
+        <div class="arch-layer-box">
+          <div class="arch-layer-hdr" onclick="toggleArchLayerNodes('${esc(l.layer)}')">
+            <div>
+              <span class="layer-pill layer-${esc(l.layer)}">${esc(l.layer)}</span>
+              <strong style="margin-left:6px;font-size:13.5px;">${esc(l.title || l.file)}</strong>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(l.file)} · ${l.inheritable ? "跨仓库自动继承复用" : "当前仓库专属隔离"} · <span style="color:var(--primary);">${isExp ? "点击收起 ▴" : "点击展开节点 ▾"}</span></div>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <span class="badge badge-fact">${l.node_count} 节点</span>
+              <button type="button" class="btn" style="padding:3px 9px;font-size:12px;" onclick="event.stopPropagation();filterLayerFromModal('${esc(l.layer)}')">在清单中查看 →</button>
+            </div>
+          </div>
+          <div class="arch-layer-nodes ${isExp ? "open" : ""}">
+            ${lNodes.length ? lNodes.map(n => {
+              const cls = classifyNode(n);
+              return `
+                <div class="arch-node-item" onclick="closeArchModal();jumpToGraphNode('${esc(n.domain)}','${esc(n.id)}')" title="点击在模块逻辑图中定位该卡片">
+                  <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <span class="mono-id" style="margin-right:6px;">${esc(n.id)}</span>
+                    <span class="badge ${cls.badgeCls}" style="margin-right:6px;font-size:10.5px;padding:0 5px;">${cls.label}</span>
+                    <span>${esc(n.title || n.statement)}</span>
+                  </div>
+                  <span style="font-size:11.5px;color:var(--primary);flex-shrink:0;">定位逻辑图 →</span>
+                </div>`;
+            }).join("") : `<div style="font-size:12px;color:var(--muted);padding:4px;">暂无节点</div>`}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div style="margin-bottom:18px;padding:12px 14px;background:var(--surface-subtle);border-radius:10px;font-size:13px;">
+      <div><strong>代码锚点健康度：</strong>正常 ${ds.ok || 0} · 行号微移 ${ds.shifted || 0} · 失效需复核 ${(ds.stale || 0) + (ds.upstream_stale || 0)} · 通用无行号 ${ds.unanchored || 0}</div>
+      ${sm.synced_at ? `<div style="margin-top:4px;"><strong>最近自动建图同步：</strong>${esc(sm.synced_at)} · ${esc(sm.phase_label || "")}</div>` : ""}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);">
+      <button type="button" class="btn" onclick="runLiveGc()">执行候选池状态回收 (GC)</button>
+      <button type="button" class="btn btn-primary" onclick="closeArchModal()">关闭</button>
+    </div>
+  `;
+  document.getElementById("arch-modal").classList.add("open");
+}
+function closeArchModal() {
+  document.getElementById("arch-modal").classList.remove("open");
+}
+
+/* Keyboard navigation in Inbox */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeArchModal(); closeGraphDrawer(); }
+  if (curView !== "inbox" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  const list = getInboxList();
+  if ((e.key === "ArrowRight" || e.key === "j") && inboxIdx < list.length - 1) {
+    inboxIdx++; inboxEvidenceOpen = false; renderInboxView();
+  } else if ((e.key === "ArrowLeft" || e.key === "k") && inboxIdx > 0) {
+    inboxIdx--; inboxEvidenceOpen = false; renderInboxView();
+  }
+});
+
+/* Boot onto clean Business Rule Directory */
+initHeader();
+renderRulesDirectory();
+if (location.hash === "#inbox") {
+  switchView("inbox");
+} else if (location.hash === "#graph") {
+  switchView("graph");
+}
+</script>
+</body>
+</html>

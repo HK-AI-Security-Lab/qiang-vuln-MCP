@@ -1,0 +1,131 @@
+{
+  "default_domains": [
+    "ipc-authz",
+    "state-thread-ctx"
+  ],
+  "fallback_domains": [
+    "ipc-authz"
+  ],
+  "attack_class_domains": {
+    "auth_bypass": [
+      "ipc-authz"
+    ],
+    "privilege_escalation": [
+      "ipc-authz",
+      "state-thread-ctx"
+    ],
+    "business_logic": [
+      "ipc-authz"
+    ],
+    "info_leak": [
+      "ipc-authz"
+    ],
+    "dos": [
+      "ipc-authz"
+    ],
+    "race_condition": [
+      "state-thread-ctx",
+      "lifecycle-core"
+    ],
+    "uaf": [
+      "lifecycle-core",
+      "state-thread-ctx"
+    ],
+    "null_deref": [
+      "state-thread-ctx",
+      "lifecycle-core"
+    ]
+  },
+  "routes": [
+    {
+      "domains": [
+        "svc-service"
+      ],
+      "path_globs": [
+        "services/src/service/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "svc-manage"
+      ],
+      "path_globs": [
+        "services/src/manage/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "include"
+      ],
+      "path_globs": [
+        "services/include/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "svc-cxx"
+      ],
+      "path_globs": [
+        "services/src/cxx/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "svc-task"
+      ],
+      "path_globs": [
+        "services/src/task/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "svc-utils"
+      ],
+      "path_globs": [
+        "services/src/utils/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "src"
+      ],
+      "path_globs": [
+        "services/src/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "svc-database"
+      ],
+      "path_globs": [
+        "services/src/database/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "fwk-native"
+      ],
+      "path_globs": [
+        "frameworks/native/*"
+      ],
+      "symbols": []
+    },
+    {
+      "domains": [
+        "common"
+      ],
+      "path_globs": [
+        "common/*"
+      ],
+      "symbols": []
+    }
+  ]
+}

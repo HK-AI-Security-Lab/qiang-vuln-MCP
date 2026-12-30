@@ -1,0 +1,313 @@
+{
+  "synced_at": "2026-12-29T22:59:19+0800",
+  "phase_label": "挖前自动建图已同步 (deepseek-v4.1-flash-1214)",
+  "total_nodes": 63,
+  "l2_business_invariants_count": 12,
+  "benign_guards_count": 8,
+  "open_proof_obligations_count": 14,
+  "pending_staging_candidates": 0,
+  "l2_business_invariants": [
+    {
+      "id": "J-INV-FWKNATIV-01",
+      "domain": "fwk-native",
+      "title": "缓存下载网络操作须以调用方完整令牌验证对应网络权限",
+      "statement": "缓存下载 ANI 暴露的网络相关操作在执行前必须通过 C++ 层以 IPCSkeleton 调用方完整令牌验证 INTERNET 或 GET_NETWORK_INFO 权限，令牌无效或权限未授予时必须拒绝。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-FWKNATIV-GRD-01",
+        "F-FWKNATIV-GRD-02"
+      ],
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-64; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-FWKNATIV-02",
+      "domain": "fwk-native",
+      "title": "任务路径 ACL 授权须按引用计数回收并限定应用基础目录边界",
+      "statement": "请求任务路径的 ACL 授权必须以引用计数绑定存活令牌并在最后一个令牌释放时撤销，且路径归属判定必须按目录边界限定在应用 el1、el2 或 el5 基础目录范围内。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-CORE-RES-01",
+        "F-FWKNATIV-GRD-03"
+      ],
+      "evidence": "frameworks/native/request_next/src/file/permission.rs:38-68; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-COMMON-01",
+      "domain": "common",
+      "title": "缓存下载 ANI 网络权限接口须校验调用方令牌有效与目标权限已授权",
+      "statement": "缓存下载 ANI 导出的 CheckInternetPermission 与 CheckGetNetworkInfoPermission 必须以 IPCSkeleton 取得的调用方 FullTokenID 经 AccessTokenKit 确认令牌非 TOKEN_INVALID 且 INTERNET 或 GET_NETWORK_INFO 权限为 PERMISSION_GRANTED，否则返回拒绝。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-COMMON-01"
+      ],
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-64; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-COMMON-02",
+      "domain": "common",
+      "title": "任务文件路径授权须满足应用基础目录边界并维持引用计数撤销",
+      "statement": "PermissionManager 授予任务文件路径 ACL 访问须限定路径等于或位于应用 el1、el2、el5 基础目录之下且边界感知，并按路径维护令牌引用计数，在最后一个令牌释放时撤销底层 ACL 授权。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-COMMON-02",
+        "F-COMMON-03"
+      ],
+      "evidence": "frameworks/native/request_next/src/file/permission.rs:42-67; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCSERVI-01",
+      "domain": "svc-service",
+      "title": "任务级接口访问须满足管理权限或目标任务的 app_uid 归属",
+      "statement": "RequestServiceStub 中按 task_id 操作任务的接口须经 check_permission_or_app_uid 判定，调用方要么具备管理权限，要么传入的 app_uid 与任务数据库中记录的 uid 一致。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-SVCSERVI-01",
+        "F-SVCSERVI-02"
+      ],
+      "evidence": "services/src/service/stub.rs:96-124; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCMANAG-01",
+      "domain": "svc-manage",
+      "title": "任务信息对外暴露前必须以 token 匹配或动作权限校验为条件并脱敏",
+      "statement": "svc-manage 中查询类接口（get_task、TaskManager::query）在返回任务配置或任务信息前，必须通过 token 相等校验或 ManagerPermission::check_action 动作权限校验，并在返回前清空 data 与 url 敏感载荷字段。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-SVCMANAG-01",
+        "F-SVCMANAG-02"
+      ],
+      "evidence": "services/src/manage/query.rs:196-210; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-INCLUDE-01",
+      "domain": "include",
+      "title": "账户列表查询封装在底层失败时必须清空输出向量",
+      "statement": "services/include/account.h 中后台账户查询在 OsAccountManager 返回非零时必须清空输出向量，不得将残留或部分账户 ID 交给任务管理器。",
+      "deps": [
+        "F-INCLUDE-01"
+      ],
+      "evidence": "services/include/account.h:63-75; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-INCLUDE-02",
+      "domain": "include",
+      "title": "运行态观察回调必须以 uid、state、pid 共同标识应用",
+      "statement": "RunCountObserver 注册的运行态回调必须以 uid、state、pid 三元组同时传递应用身份与运行状态，避免任务管理器仅凭单一标识判断运行态归属。",
+      "deps": [
+        "F-INCLUDE-02"
+      ],
+      "evidence": "services/include/runcount_observer.h:21-25; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCCXX-01",
+      "domain": "svc-cxx",
+      "title": "svc-cxx 系统状态订阅须以进程级生命周期与唯一订阅约束注册",
+      "statement": "svc-cxx 将 Rust 本模块各权对象转为裸指针并注册到账号或应用状态观察者的入口必须以进程级存活且单次注册为约束，避免析构期 from_raw 与在途回调竞争以及回调列表无限追加。",
+      "deps": [
+        "F-CTX-01",
+        "F-CORE-CTX-01",
+        "F-SVCCXX-01"
+      ],
+      "evidence": "services/src/cxx/account.cpp:28-67; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCCXX-02",
+      "domain": "svc-cxx",
+      "title": "对外查询与下载入口须先以完整令牌核验调用方权限或身份",
+      "statement": "svc-cxx 及 ANI 层的网络访问入口须以 IPCSkeleton::GetCallingFullTokenID 加 VerifyAccessToken 拒绝无效令牌，涉及按 uid 查询应用信息的辅助入口须保证 uid 来源于已核验的调用方身份而非外部任意入参。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-PLAT-ACCTOKEN-01",
+        "F-SVCCXX-GRD-01",
+        "F-SVCCXX-GRD-02",
+        "F-SVCCXX-02"
+      ],
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-64; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCTASK-01",
+      "domain": "svc-task",
+      "title": "任务对象操作须以 task_id 加 uid 与 token_id 归属三元组绑定校验",
+      "statement": "svc-task 的任务配置与任务信息在 FFI 及任务接口上均须同时携带 task_id、uid、token_id，按 task_id 定位任务前须核验调用方 uid 与 token_id 与该三元组一致。",
+      "deps": [
+        "F-CORE-AUTHZ-01",
+        "F-CTX-02",
+        "F-SVCTASK-01",
+        "F-SVCTASK-GRD-01"
+      ],
+      "evidence": "services/src/task/ffi.rs:92-122; ohos_request_automined/scan_report.json"
+    },
+    {
+      "id": "J-INV-SVCTASK-02",
+      "domain": "svc-task",
+      "title": "FFI 结构转换路径须成对释放 C 侧堆数组避免常驻泄漏",
+      "statement": "TaskInfo 在 FFI 结构转换中凡从 C 结构接管 form_items_ptr 与 file_specs_ptr 等堆数组，必须在同一次转换内调用对应 Delete 系列接口释放，不得因异常分支早退跳过。",
+      "deps": [
+        "F-CORE-RES-01",
+        "F-CTX-03",
+        "F-SVCTASK-02"
+      ],
+      "evidence": "services/src/task/ffi.rs:365-371; ohos_request_automined/scan_report.json"
+    }
+  ],
+  "benign_guards": [
+    {
+      "id": "F-PLAT-BINDER-01",
+      "layer": "L1",
+      "domain": "ipc-authz",
+      "title": "OpenHarmony Binder 的 ReadRemoteObject 返回经内核校验的对象句柄且无法跨进程伪造他人引用",
+      "evidence": "OpenHarmony communication_ipc Binder 驱动内核句柄表隔离机制 (阻断按 AsObject 键注销的假阳性误报)"
+    },
+    {
+      "id": "F-FWKNATIV-GRD-01",
+      "layer": "L2",
+      "domain": "fwk-native",
+      "title": "缓存下载 ANI 通过 CXX 桥接委托 C++ 校验两项网络权限",
+      "evidence": "frameworks/ets/ani/cache_download/src/common/permission_check.rs:24-34"
+    },
+    {
+      "id": "F-FWKNATIV-GRD-02",
+      "layer": "L2",
+      "domain": "fwk-native",
+      "title": "C++ 权限校验基于调用方完整令牌拒绝无效令牌",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-64"
+    },
+    {
+      "id": "F-FWKNATIV-GRD-03",
+      "layer": "L2",
+      "domain": "fwk-native",
+      "title": "路径授权管理器以引用计数跟踪路径并在最后一个令牌释放时撤销 ACL",
+      "evidence": "frameworks/native/request_next/src/file/permission.rs:38-68"
+    },
+    {
+      "id": "F-SVCMANAG-GRD-01",
+      "layer": "L2",
+      "domain": "svc-manage",
+      "title": "缓存下载权限校验以调用方令牌与 AccessTokenKit 验证为准",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-55"
+    },
+    {
+      "id": "F-SVCCXX-GRD-01",
+      "layer": "L2",
+      "domain": "svc-cxx",
+      "title": "ANI 下载入口以完整令牌 ID 校验 INTERNET 与网络信息权限并拒绝无效令牌",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-64"
+    },
+    {
+      "id": "F-SVCCXX-GRD-02",
+      "layer": "L2",
+      "domain": "svc-cxx",
+      "title": "Rust 侧仅通过 CXX bridge 复用 C++ 权限校验函数",
+      "evidence": "frameworks/ets/ani/cache_download/src/common/permission_check.rs:22-34"
+    },
+    {
+      "id": "F-SVCTASK-GRD-01",
+      "layer": "L2",
+      "domain": "svc-task",
+      "title": "缓存下载权限校验以调用方 Token 校验 INTERNET 权限",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-47"
+    }
+  ],
+  "open_proof_obligations": [
+    {
+      "id": "F-GAP-COMMON-01",
+      "domain": "common",
+      "status": "unverified",
+      "title": "belongs_to_app_base_dir 仅做字符串前缀判断未规范化上跳段或符号链接",
+      "evidence": "frameworks/native/request_next/src/file/permission.rs:44-50"
+    },
+    {
+      "id": "J-GAP-COMMON-01",
+      "domain": "common",
+      "status": "conditional",
+      "title": "含上跳段的路径字符串可绕过应用基础目录判定触发越界 ACL 授权",
+      "evidence": "frameworks/native/request_next/src/file/permission.rs:44-50"
+    },
+    {
+      "id": "F-GAP-SVCSERVI-01",
+      "domain": "svc-service",
+      "status": "unverified",
+      "title": "check_permission_or_app_uid 对任意管理 action 放行而不匹配目标任务操作",
+      "evidence": "services/src/service/stub.rs:114-124"
+    },
+    {
+      "id": "J-GAP-SVCSERVI-01",
+      "domain": "svc-service",
+      "status": "conditional",
+      "title": "持有单一管理权限的调用方可越权操作其他任务",
+      "evidence": "services/src/service/stub.rs:114-124"
+    },
+    {
+      "id": "F-GAP-SVCMANAG-01",
+      "domain": "svc-manage",
+      "status": "unverified",
+      "title": "TaskManager::query 在动作权限校验之前即执行数据库进度写入",
+      "evidence": "services/src/manage/query.rs:184-191"
+    },
+    {
+      "id": "J-GAP-SVCMANAG-01",
+      "domain": "svc-manage",
+      "status": "conditional",
+      "title": "未授权调用方可借无权限查询触发任务进度写入副作用",
+      "evidence": "services/src/manage/query.rs:184-191"
+    },
+    {
+      "id": "F-GAP-SVCMANAG-02",
+      "domain": "svc-manage",
+      "status": "unverified",
+      "title": "handle_query_event 的 Show 分支直接使用事件载荷中的 uid 而未与调用方身份比对",
+      "evidence": "services/src/manage/query.rs:82-88"
+    },
+    {
+      "id": "J-GAP-SVCMANAG-02",
+      "domain": "svc-manage",
+      "status": "conditional",
+      "title": "载荷内 uid 未经归属绑定可导致跨用户任务信息读取",
+      "evidence": "services/src/manage/query.rs:82-88"
+    },
+    {
+      "id": "F-GAP-SVCCXX-01",
+      "domain": "svc-cxx",
+      "status": "unverified",
+      "title": "GetNameAndIndex 直接接受任意 uid 入参而未核验其与调用方身份一致",
+      "evidence": "services/src/cxx/bundle.cpp:26-55"
+    },
+    {
+      "id": "J-GAP-SVCCXX-01",
+      "domain": "svc-cxx",
+      "status": "conditional",
+      "title": "待核销越权查询他应用包名与分身索引风险",
+      "evidence": "services/src/cxx/bundle.cpp:26-55"
+    },
+    {
+      "id": "F-GAP-SVCCXX-02",
+      "domain": "svc-cxx",
+      "status": "unverified",
+      "title": "运行计数回调注册入口无去重、无容量上限且无注销路径",
+      "evidence": "services/src/cxx/runcount_observer.cpp:18-22"
+    },
+    {
+      "id": "J-GAP-SVCCXX-02",
+      "domain": "svc-cxx",
+      "status": "conditional",
+      "title": "待核销回调列表无界增长与失效回调悬垂风险",
+      "evidence": "services/src/cxx/runcount_observer.cpp:18-22"
+    },
+    {
+      "id": "F-GAP-SVCTASK-01",
+      "domain": "svc-task",
+      "status": "unverified",
+      "title": "权限校验仅依赖 GetCallingFullTokenID 且未比对任务 uid 与 token_id 归属",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-47"
+    },
+    {
+      "id": "J-GAP-SVCTASK-01",
+      "domain": "svc-task",
+      "status": "conditional",
+      "title": "非特权应用或服务内部线程可越权操作他人任务",
+      "evidence": "frameworks/ets/ani/cache_download/src/cxx/permission_verification.cpp:31-47"
+    }
+  ],
+  "mined_model": "deepseek-v4.1-flash-1214",
+  "mode": "auto"
+}

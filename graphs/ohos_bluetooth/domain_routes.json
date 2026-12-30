@@ -1,0 +1,178 @@
+{
+  "repo_id": "ohos-bluetooth",
+  "default_domains": [
+    "ipc-authz",
+    "mac-privacy",
+    "lifecycle-core",
+    "state-thread-ctx",
+    "parcel-quota"
+  ],
+  "fallback_domains": [
+    "ipc-authz",
+    "mac-privacy",
+    "lifecycle-core",
+    "state-thread-ctx"
+  ],
+  "attack_class_domains": {
+    "auth_bypass": [
+      "ipc-authz",
+      "parcel-quota"
+    ],
+    "authz": [
+      "ipc-authz",
+      "parcel-quota"
+    ],
+    "privilege_escalation": [
+      "ipc-authz",
+      "parcel-quota"
+    ],
+    "privacy": [
+      "mac-privacy",
+      "ipc-authz"
+    ],
+    "lifecycle": [
+      "lifecycle-core",
+      "state-thread-ctx"
+    ],
+    "resource_leak": [
+      "lifecycle-core",
+      "parcel-quota"
+    ],
+    "dos": [
+      "parcel-quota",
+      "state-thread-ctx",
+      "lifecycle-core"
+    ],
+    "null_deref": [
+      "state-thread-ctx",
+      "lifecycle-core"
+    ],
+    "logic_bug": [
+      "state-thread-ctx",
+      "mac-privacy",
+      "lifecycle-core"
+    ]
+  },
+  "routes": [
+    {
+      "path_globs": [
+        "*gatt_client*"
+      ],
+      "symbols": [
+        "BluetoothGattClientServer",
+        "BluetoothGattClientStub",
+        "GattClientService"
+      ],
+      "domains": [
+        "gatt-client"
+      ]
+    },
+    {
+      "path_globs": [
+        "*gatt_server*"
+      ],
+      "symbols": [
+        "BluetoothGattServerServer",
+        "BluetoothGattServerStub",
+        "GattServerService",
+        "ConvertBluetoothGattDevice"
+      ],
+      "domains": [
+        "gatt-server"
+      ]
+    },
+    {
+      "path_globs": [
+        "*ble_advertiser*",
+        "*ble_advertise*"
+      ],
+      "symbols": [
+        "BluetoothBleAdvertiserServer",
+        "BluetoothBleAdvertiserStub"
+      ],
+      "domains": [
+        "ble-advertiser"
+      ]
+    },
+    {
+      "path_globs": [
+        "*bluetooth_host_server*",
+        "*bluetooth_host_stub*",
+        "*application_container*"
+      ],
+      "symbols": [
+        "BluetoothHostServer",
+        "BluetoothApplicationContainer"
+      ],
+      "domains": [
+        "host-lifecycle"
+      ]
+    },
+    {
+      "path_globs": [
+        "*socket_server*",
+        "*socket_stub*",
+        "*bluetooth_socket*"
+      ],
+      "symbols": [
+        "BluetoothSocketServer",
+        "BluetoothSocketStub"
+      ],
+      "domains": [
+        "socket"
+      ]
+    },
+    {
+      "path_globs": [
+        "*hfp_hf*"
+      ],
+      "symbols": [
+        "BluetoothHfpHfServer",
+        "BluetoothHfpHfStub",
+        "HfpHfServerObserver"
+      ],
+      "domains": [
+        "hfp-hf"
+      ]
+    },
+    {
+      "path_globs": [
+        "*hid_host*"
+      ],
+      "symbols": [
+        "BluetoothHidHostServer",
+        "BluetoothHidHostStub"
+      ],
+      "domains": [
+        "hid-host"
+      ]
+    },
+    {
+      "path_globs": [
+        "*ble_central_manager*",
+        "*ble_scanner*"
+      ],
+      "symbols": [
+        "BluetoothBleCentralManagerServer",
+        "BleScannerStateMachine"
+      ],
+      "domains": [
+        "ipc-authz",
+        "state-thread-ctx"
+      ]
+    },
+    {
+      "path_globs": [
+        "frameworks/*/ipc/parcel/*",
+        "*parcel*"
+      ],
+      "symbols": [
+        "Marshalling",
+        "Unmarshalling"
+      ],
+      "domains": [
+        "parcel-quota"
+      ]
+    }
+  ]
+}

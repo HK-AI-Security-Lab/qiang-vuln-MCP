@@ -1,0 +1,142 @@
+layer: L1
+inheritable: true
+extends:
+  - "./rg-core-security.yaml"
+
+version: 2
+title: "L1 · OpenHarmony SystemAbility (SA) 平台架构推理底座"
+
+scope:
+  decided: "2026-12-29"
+  question: "OpenHarmony C++ SystemAbility 系统服务在 Binder IPC、TF_ASYNC 单向调用身份、IPCSkeleton 线程身份、AccessToken 权限分级与 RefBase 引用计数上有哪些跨仓库通用的平台契约？"
+  in:
+    - "OpenHarmony Binder IPC 同步与 TF_ASYNC 单向调用时 IPCSkeleton 身份读取契约"
+    - "Binder 内核 IRemoteObject 远程对象引用不可伪造性与 DeathRecipient 生命周期契约"
+    - "AccessToken 系统应用标志 isSystemApi 与目标 API 版本兼容分支语义"
+    - "单常驻 SystemAbility 进程承载多子服务时的空指针崩溃爆炸半径与 wptr 弱引用解引用契约"
+  out:
+    - "单一业务子系统（如蓝牙、图形合成、Wi-Fi、电话）内部特有的业务状态表与命令码"
+
+config:
+  required_fields: [domain, evidence]
+  id_prefix_by_kind: {fact: F, inference: J, decision: D, question: Q}
+  fact_provenance_values: [code-mechanism, ipc-table, container-contract, cross-module-scan, code-gap]
+  inference_derivation_values: [deductive, defeasible]
+  decision_by_values: [human, agent]
+
+nodes:
+  - id: F-CTX-01
+    domain: state-thread-ctx
+    kind: fact
+    provenance: code-mechanism
+    title: "OpenHarmony 系统服务注册到底层协议栈或驱动的事件回调运行在服务内部工作线程"
+    statement: "OpenHarmony SystemAbility 注册到底层驱动或协议栈的 Observer 与 Callback 虚函数由内部工作线程异步触发，执行时不处于客户端 Binder IPC 事务线程。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "OpenHarmony SystemAbility 异步事件线程模型 (已在 communication_bluetooth 等多模块实证)"
+
+  - id: F-CTX-02
+    domain: state-thread-ctx
+    kind: fact
+    provenance: code-mechanism
+    title: "非 Binder IPC 调用线程读取 IPCSkeleton 调用方身份恒返回当前服务自身进程身份"
+    statement: "在非 Binder IPC 事务线程中调用 IPCSkeleton 的 GetCallingPid 与 GetCallingUid，返回值恒为当前 SystemAbility 服务自身进程的 PID 与 UID。"
+    deps: []
+    status: verified
+    basis: spec
+    evidence: "OpenHarmony communication_ipc IPCSkeleton 线程局部上下文规范"
+
+  - id: F-CTX-03
+    domain: state-thread-ctx
+    kind: fact
+    provenance: code-mechanism
+    title: "同一常驻 SystemAbility 进程内各子服务共享地址空间且空指针解引用会令整服务崩溃"
+    statement: "承载于同一常驻 SystemAbility 进程内的各子模块共享进程地址空间，任一模块对空远程回调或空内部指针直接解引用均会导致整服务进程异常退出。"
+    deps: []
+    status: verified
+    basis: spec
+    evidence: "OpenHarmony safwk 单进程承载多子服务架构契约"
+
+  - id: J-CTX-01
+    domain: state-thread-ctx
+    kind: inference
+    derivation: deductive
+    title: "SystemAbility 内部异步通知回调不得使用 IPCSkeleton 获取目标客户端进程身份"
+    statement: "运行在驱动或协议栈异步通知路径中的回调方法不得调用 IPCSkeleton 的 GetCalling 系列接口作为客户端权限判定或事件归属依据。"
+    deps: [F-CORE-CTX-01, F-CTX-01, F-CTX-02]
+    status: verified
+    basis: stated
+    evidence: "由异步事件线程隔离公理与 OpenHarmony IPCSkeleton 线程局部语义直接推出"
+
+  - id: F-PLAT-ONEWAY-01
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    title: "OpenHarmony Binder 处理 TF_ASYNC 异步单向 IPC 事务时 IPCSkeleton::GetCallingPid 恒返回 0"
+    statement: "当客户端以 MessageOption::TF_ASYNC 标志发起单向异步 Binder IPC 调用时，Linux 内核 Binder 驱动不填充调用方 PID，服务端调用 IPCSkeleton::GetCallingPid 恒返回 0。"
+    deps: []
+    status: verified
+    basis: spec
+    evidence: "OpenHarmony communication_ipc 与 Linux Binder TF_ONE_WAY 规范 (亦见 graphic_2d rs_client_to_render_connection.cpp:874 注释证实)"
+
+  - id: J-PLAT-ONEWAY-01
+    domain: ipc-authz
+    kind: inference
+    derivation: deductive
+    title: "未拦截 TF_ASYNC 单向调用的 Stub 接口仅靠 GetCallingPid 相等比较会被 PID 0 载荷绕过"
+    statement: "未拒绝 TF_ASYNC 单向调用的 IPC 入口若仅比较 IPCSkeleton::GetCallingPid 与请求载荷内的目标 PID 或句柄前缀 PID 是否相等，客户端发送单向事务并构造 0 值 PID 即可满足 0 等于 0 绕过校验。"
+    deps: [F-CORE-AUTHZ-01, F-PLAT-ONEWAY-01]
+    status: verified
+    basis: stated
+    evidence: "由 TF_ASYNC 单向事务 GetCallingPid 恒为 0 与相等比较代数恒等式直接推出"
+
+  - id: F-PLAT-BINDER-01
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "OpenHarmony Binder 的 ReadRemoteObject 返回经内核校验的对象句柄且无法跨进程伪造他人引用"
+    statement: "OpenHarmony MessageParcel::ReadRemoteObject 返回经 Binder 内核驱动校验的对象引用，普通进程无法伪造其他进程的 IRemoteObject 句柄，按该对象指针自身匹配注销观察者不构成跨应用越权。"
+    deps: []
+    status: verified
+    basis: spec
+    evidence: "OpenHarmony communication_ipc Binder 驱动内核句柄表隔离机制 (阻断按 AsObject 键注销的假阳性误报)"
+
+  - id: F-PLAT-ACCTOKEN-01
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    title: "OpenHarmony AccessToken 区分 isSystemApi 系统应用门禁并在令牌中记录目标 API 版本号"
+    statement: "OpenHarmony AccessToken 鉴权体系独立校验调用方令牌的 isSystemApi 系统应用身份与声明权限集合，并提供令牌级目标 API 版本号供旧版兼容分支读取。"
+    deps: []
+    status: verified
+    basis: spec
+    evidence: "OpenHarmony security_access_token 访问令牌与系统 API 分级规范"
+
+  - id: F-GAP-WPTR-01
+    domain: lifecycle-core
+    kind: fact
+    provenance: code-mechanism
+    title: "OpenHarmony 的 wptr 在所指 RefBase 对象强引用归零析构后解引用返回空裸指针"
+    statement: "OpenHarmony c_utils 的 wptr 成员访问运算符直接返回弱引用计数器中的裸指针，当所指 RefBase 对象强引用归零析构后该运算符返回空裸指针。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "commonlibrary_c_utils/base/include/refbase.h:1234-1237 (wptr::operator-> 返回 refs_->GetRefPtr())"
+
+  - id: Q-PLAT-APIVER-01
+    domain: ipc-authz
+    kind: question
+    title: "未声明权限且 targetAPIVersion 低于 10 的第三方非原生 HAP 安装运行边界与 GetApiVersion 返回值语义"
+    statement: "在当前 OpenHarmony 发行版包管理策略下，targetAPIVersion 低于 10 且未声明蓝牙等权限的第三方 HAP 是否允许安装运行，以及 GetApiVersion 对异常或未命中令牌返回的默认数值是否小于 10？"
+    deps: []
+    status: open
+    evidence: "跨仓外部接口契约问题：关联 security_access_token 与 bundle_framework"
+
+changelog:
+  - date: "2026-12-29"
+    change: |
+      升级 L1 OpenHarmony SA 平台底座至 v2（共 10 个跨仓通用节点）：
+      1. 新增 F-PLAT-ONEWAY-01 与 J-PLAT-ONEWAY-01（TF_ASYNC 单向 Binder 调用 GetCallingPid 恒为 0 导致相等比较被 PID 0 绕过定律）；
+      2. 基于 commonlibrary_c_utils/base/include/refbase.h:1234-1237 源码核实并将 F-GAP-WPTR-01 晋升为 verified 平台事实（反哺蓝牙与图形双仓）。

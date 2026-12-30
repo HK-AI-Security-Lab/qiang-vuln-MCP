@@ -1,0 +1,807 @@
+review:
+  last_reviewed: "2026-12-29"
+
+layer: L2
+inheritable: false
+extends:
+  - "../common/rg-platform-ohos-sa.yaml"
+
+version: 3
+title: "OpenHarmony communication_bluetooth · 领域推理图谱 (L2 仓库专属层)"
+
+scope:
+  decided: "2026-12-29"
+  question: "communication_bluetooth 系统服务层存在哪些跨进程权限、零权限 Stub 命令、句柄归属、隐私地址映射、远程对象生命周期与回调安全逻辑缺陷，以及有哪些已确认的上游安全守卫？"
+  in:
+    - "IPC Stub 与 Server 层的接口级权限拦截、nullptr 零权限命令二次鉴权、isSystemApi 分级与业务实例句柄归属规约"
+    - "非特权应用跨 IPC 传输设备地址时的虚拟 MAC 与真实硬件 MAC 双向映射契约及返回码完备性"
+    - "远程客户端对象容器生命周期、DeathRecipient 死亡回收、失败分支底层资源回滚与蓝牙开关状态切换对称清理规约"
+    - "Profile Server 跨 IPC 远程回调入参与异步协议栈回调的空指针守卫一致性、异步线程身份上下文与容器配额边界"
+  out:
+    - "底层蓝牙芯片固件与内核驱动层实现缺陷"
+    - "纯代码排版注释等无安全与功能影响的风格问题"
+    - "未提炼出通用机制的单次调试流水记录"
+  boundary:
+    - case: "确认 Stub 层 isSystemApi 门禁、Service 层 IsValidApplication 归属校验、GetDeviceRealAddr 二值返回码以及 Parcel 反序列化上界检查等良性防御事实"
+      verdict: in
+      why: "属于可复用的上游良性防御事实，注入 Validate 与 Hunt 阶段可直接阻断高频假阳性误报并收敛搜索路径"
+
+config:
+  required_fields: [domain, evidence]
+  id_prefix_by_kind: {fact: F, inference: J, decision: D, question: Q}
+  fact_provenance_values: [code-mechanism, ipc-table, container-contract, cross-module-scan, code-gap]
+  inference_derivation_values: [deductive, defeasible]
+  decision_by_values: [human, agent]
+
+nodes:
+  # ================= domain: ipc-authz (蓝牙仓跨进程权限与句柄归属实现) =================
+  - id: F-AUTHZ-01
+    domain: ipc-authz
+    kind: fact
+    provenance: cross-module-scan
+    title: "全部 21 个蓝牙 IPC Stub 统一校验接口令牌但存在 47 个 nullptr 零权限命令项"
+    statement: "全部 21 个 Bluetooth Stub 入口均核对 InterfaceToken 并查表鉴权，其中 47 个 IPC 命令项将权限指针设为 nullptr 而不在 Stub 层拦截。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "services/bluetooth/service/src/permission/permission_manager.h:181-206; workspace/rgraph/ohos_bluetooth/scan_report.json (total_stubs=21, zero_perm_ipc_entries=47)"
+
+  - id: F-AUTHZ-02
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    title: "Stub 统一权限宏不解析载荷内的业务句柄归属也不限制单进程调用次数"
+    statement: "Stub 统一权限宏仅基于命令码与调用方进程访问令牌判定接口调用权，既不核验载荷句柄归属，也不限制同一客户端重复调用频次。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/service/src/permission/permission_manager.h:198-205 (CHECK_PERMISSION_AND_EXECUTE_FUNC_RETURN)"
+
+  - id: F-AUTHZ-03
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "BluetoothBleCentralManagerServer 以调用方进程身份与 scannerId 三元组隔离扫描实例"
+    statement: "BluetoothBleCentralManagerServer 在启停扫描时以 CallingPid、CallingUid 与 scannerId 组合键定位应用记录，隔离不同应用的扫描实例。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_central_manager_server.cpp:1037-1126 (StartScan, StopScan)"
+
+  - id: F-AUTHZ-04
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    title: "Stub 权限表配置为 nullptr 的命令完全依赖 Server 方法或异步通知路径执行二次鉴权"
+    statement: "当 Stub 权限映射表项的权限指针配置为 nullptr 时，IPC 入口直接放行零权限进程调用，访问控制完全依赖 Server 方法体或观察者派发处二次校验。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/service/src/permission/permission_manager.h:181-205; services/bluetooth/server/src/bluetooth_host_server.cpp:280-296"
+
+  - id: J-AUTHZ-01
+    domain: ipc-authz
+    kind: inference
+    derivation: defeasible
+    title: "非系统专属 IPC 接口按客户端传入句柄变更状态时须在服务端全链路核验调用方归属"
+    statement: "在本仓 24 个 Server 模块范围内，凡向普通应用开放且按客户端传入句柄或标识键修改、关闭或注销实例的接口，服务端各层容器均须一致核验调用方归属。"
+    deps: [F-CORE-AUTHZ-01, F-AUTHZ-01, F-AUTHZ-02, F-AUTHZ-03]
+    status: verified
+    basis: computation
+    evidence: "全仓 24 个 Server 句柄方法对比扫描记录与 rgraph-ab-01/02 审计验证: workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: J-AUTHZ-02
+    domain: ipc-authz
+    kind: inference
+    derivation: defeasible
+    title: "Stub 层配置为 nullptr 的零权限 IPC 命令在暴露状态或变更容器前须在 Server 层二次鉴权"
+    statement: "在本仓 47 个 Stub 层 nullptr 零权限命令范围内，凡涉及外设控制、设备状态读取、按业务键注销观察者或敏感事件订阅的路径，均须在 Server 层显式校验权限与归属。"
+    deps: [F-AUTHZ-01, F-AUTHZ-04]
+    status: verified
+    basis: computation
+    evidence: "全仓 21 个 Stub 中 47 个 nullptr 命令项扫描对比记录: workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  # ================= domain: mac-privacy (蓝牙设备地址隐私双态映射域) =================
+  - id: F-PRIV-01
+    domain: mac-privacy
+    kind: fact
+    provenance: code-mechanism
+    title: "IsUseRealAddr 对无真实地址权限的普通应用返回假并启用虚拟地址双向映射"
+    statement: "PermissionManager::IsUseRealAddr 对无真实地址权限的普通应用返回假，各 Server 在该分支下通过 BluetoothDeviceManager 执行虚拟地址与硬件真实地址的双向映射。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/service/src/permission/permission_manager.h:247-255; services/bluetooth/service/src/permission/permission_manager.cpp:391-405; services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:60-75"
+
+  - id: F-PRIV-02
+    domain: mac-privacy
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "BluetoothDeviceManager::GetDeviceRealAddr 仅存在成功与记录不存在两种返回状态码"
+    statement: "BluetoothDeviceManager::GetDeviceRealAddr 查表命中时填充硬件地址并返回 RET_SUCCESS，未命中或输入为空时仅返回 RET_NO_EXIST，不存在第三种返回码。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_device_manager.cpp:162-180 (rgraph-ab-01 回流证伪第三种错误码假设)"
+
+  - id: J-PRIV-01
+    domain: mac-privacy
+    kind: inference
+    derivation: deductive
+    role: benign_guard
+    title: "非特权入站地址转换拦截 RET_NO_EXIST 即完整覆盖 GetDeviceRealAddr 全部失败分支"
+    statement: "由于 GetDeviceRealAddr 仅返回 RET_SUCCESS 或 RET_NO_EXIST，非特权入站路径拦截 RET_NO_EXIST 即等价于拒绝全部转换失败状态。"
+    deps: [F-PRIV-01, F-PRIV-02]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_device_manager.cpp:162-180; services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:62-75"
+
+  # ================= domain: lifecycle-core (蓝牙容器生命周期与死亡清理实现) =================
+  - id: F-LIFE-01
+    domain: lifecycle-core
+    kind: fact
+    provenance: container-contract
+    title: "BluetoothApplicationContainer 未经 promote 判空直接对 wptr 弱引用解引用"
+    statement: "BluetoothApplicationContainer 将远程对象存为 wptr 弱引用，在增删死亡通知时未调用 promote 升级判空即直接解引用弱引用对象。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_application_container.h:39,111,129,141 (AddDeathRecipient / RemoveDeathRecipient)"
+
+  - id: F-LIFE-02
+    domain: lifecycle-core
+    kind: fact
+    provenance: container-contract
+    title: "BluetoothApplicationContainer 基类的 OnRemoteDied 默认实现为空函数"
+    statement: "BluetoothApplicationContainer 基类的 OnRemoteDied 为空实现，不会自动擦除死亡客户端记录或释放子类申请的底层协议栈资源。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_application_container.h:65,172-176"
+
+  - id: F-LIFE-03
+    domain: lifecycle-core
+    kind: fact
+    provenance: code-mechanism
+    title: "蓝牙系统服务进程在蓝牙关闭期间常驻不退出且不会自动清空 Server 容器"
+    statement: "蓝牙系统服务进程在蓝牙开关关闭期间常驻运行，底层协议栈停用不会自动销毁各 Profile Server 维护的客户端容器与全局句柄表。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:85-105 (SystemStateObserver 需显式监听状态变化清理资源)"
+
+  - id: F-GAP-LIFE-RACE
+    domain: lifecycle-core
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothApplicationContainer 增删死亡通知路径存在远程代理强引用已归零的可达窗口"
+    statement: "BluetoothApplicationContainer 在增删死亡通知的调用链上，存在容器内 wptr 所指远程代理对象本地强引用已释放归零的可达并发窗口。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_application_container.h:100-145"
+
+  - id: J-LIFE-02
+    domain: lifecycle-core
+    kind: inference
+    derivation: defeasible
+    title: "分配底层句柄、描述符或全局列表项的 Server 模块须在异常返回、死亡与关机时对称释放"
+    statement: "在本仓常驻服务进程范围内，凡在请求处理中申请了底层协议栈槽位、通道描述符或全局列表项的模块，均须在早退错误分支、进程死亡与蓝牙关闭时对称释放资源。"
+    deps: [F-CORE-RES-01, F-LIFE-02, F-LIFE-03]
+    status: verified
+    basis: computation
+    evidence: "全仓生命周期回调扫描记录: workspace/rgraph/ohos_bluetooth/scan_report.json (lifecycle_death_handlers_count=19)"
+
+  - id: J-CTX-02
+    domain: state-thread-ctx
+    kind: inference
+    derivation: defeasible
+    title: "跨 IPC 远程回调入参与同一包装类的异步通知方法解引用远程代理指针前须一致判空"
+    statement: "在本仓 24 个 Server 模块范围内，跨 IPC 接收的远程回调入参及存在置空或单点判空的回调包装类通知方法，在解引用前须保持一致判空守卫。"
+    deps: [F-CTX-01, F-CTX-03]
+    status: verified
+    basis: computation
+    evidence: "全仓回调判空一致性扫描记录: workspace/rgraph/ohos_bluetooth/scan_report.json (callback_nullcheck_inconsistencies)"
+
+  - id: J-LIFE-01
+    domain: lifecycle-core
+    kind: inference
+    derivation: deductive
+    title: "BluetoothApplicationContainer 在远程代理强引用归零时直接解引用 wptr 会令服务崩溃"
+    statement: "当容器内 wptr 所指远程代理对象的本地强引用已释放析构时，BluetoothApplicationContainer 增删死亡通知直接解引用 wptr 会触发蓝牙服务进程崩溃。"
+    deps: [F-LIFE-01, F-CTX-03, F-GAP-WPTR-01, F-GAP-LIFE-RACE]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_application_container.h:111,129,141"
+
+  # ================= domain: parcel-quota (蓝牙序列化边界与容器配额实现) =================
+  - id: F-QUOTA-01
+    domain: parcel-quota
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "BluetoothBleAdvertiserServer 注册观察者前校验容器规模不超过 MAX_MAP_SIZE"
+    statement: "BluetoothBleAdvertiserServer 在注册客户端观察者前检查观察者容器元素数量不超过 MAX_MAP_SIZE 容量上限。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:499-504"
+
+  - id: F-QUOTA-02
+    domain: parcel-quota
+    kind: fact
+    provenance: cross-module-scan
+    role: benign_guard
+    title: "自定义 IPC Parcel 反序列化循环均对读取的元素计数施加了非负与上界校验"
+    statement: "内部 IPC Parcel 目录下的 37 个序列化实现文件在按读取长度循环反序列化元素前，均包含负数拦截与最大容量上界检查。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "workspace/rgraph/ohos_bluetooth/scan_report.json (total_parcel_files=37, unbounded_loop_candidates=0)"
+
+  - id: J-QUOTA-01
+    domain: parcel-quota
+    kind: inference
+    derivation: defeasible
+    title: "向非特权应用开放的观察者或实例注册接口应在服务端容器层施加最大容量配额"
+    statement: "在本仓多应用共享服务进程内，向零权限或基础蓝牙权限普通应用开放的观察者与实例注册接口应在服务端容器层施加最大容量配额，防止循环注册耗尽内存。"
+    deps: [F-CORE-QUOTA-01, F-QUOTA-01, F-AUTHZ-02, F-CTX-03]
+    status: verified
+    basis: computation
+    evidence: "跨模块注册容器配额对比扫描记录: workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  # ================= domain: gatt-client (GATT Client 服务域) =================
+  - id: F-GATTC-01
+    domain: gatt-client
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothGattClientStub 将实例注册注销与连接读写接口全部向普通应用开放"
+    statement: "BluetoothGattClientStub 将注册、注销、连接、断连与特征读写接口均设为非系统专属，持基础蓝牙权限的普通应用即可调用。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/ipc/src/bluetooth_gatt_client_stub.cpp:35-80 (isSystemApi=false, ACCESS_BLUETOOTH)"
+
+  - id: F-GATTC-02
+    domain: gatt-client
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothGattClientServer 按传入的整数 appId 操作实例时未核验调用方进程归属"
+    statement: "BluetoothGattClientServer 的注销接口仅按 appId 匹配擦除回调，连接、断连与特征读写接口亦未核对调用方进程身份即透传 appId。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:454-610"
+
+  - id: F-GATTC-03
+    domain: gatt-client
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothGattClientServer 内部回调包装类仅单点判空而其余 12 个通知方法未判空"
+    statement: "BluetoothGattClientServer 内部回调包装类仅在连接状态变更方法中判空远程回调指针，其余 12 个异步通知方法均未判空即直接解引用。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:117-290; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-GATTC-04
+    domain: gatt-client
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothGattClientServer 在协议栈触发的连接状态异步回调中调用 IPCSkeleton"
+    statement: "BluetoothGattClientServer 在协议栈异步触发的连接状态变更回调中调用 IPCSkeleton 获取进程身份用于连接事件统计。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:117-145 (OnConnectionStateChanged)"
+
+  - id: F-GATTC-05
+    domain: gatt-client
+    kind: fact
+    provenance: code-mechanism
+    title: "底层 GattClientService 仅凭整数 appId 索引客户端连接记录而未绑定调用方身份"
+    statement: "底层 GattClientService 仅按传入的整数 appId 定位客户端连接记录，未记录或校验注册进程的 UID 与 PID。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/service/src/gatt/gatt_client_service.cpp:373-391 (rgraph-ab-01 回流证实)"
+
+  - id: F-GAP-GATTC-CB-NULL
+    domain: gatt-client
+    kind: fact
+    provenance: code-gap
+    title: "空回调入参或并发注销时底层协议栈仍可触发 BluetoothGattClientServer 空指针包装对象"
+    statement: "在客户端传入空回调对象或注销操作与协议栈事件并发交错时，底层协议栈仍可能调用 BluetoothGattClientServer 中远程代理指针为空的回调包装对象。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:117-290,405-490"
+
+  - id: F-GAP-GATTC-SRV-QUOTA
+    domain: gatt-client
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothGattClientServer::RegisterApplication 追加回调记录前未施加容器容量上限"
+    statement: "BluetoothGattClientServer::RegisterApplication 向 callbacks_ 链表追加记录前未施加容器总容量或单进程配额上限。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:405-452"
+
+  - id: F-GAP-GATTC-SVC-QUOTA
+    domain: gatt-client
+    kind: fact
+    provenance: code-gap
+    title: "底层 GattClientService 分配客户端应用实例时未施加最大注册数上限"
+    statement: "底层 GattClientService 在分配客户端应用实例时未施加全局或单应用最大注册数量上限。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/service/src/gatt/gatt_client_service.cpp; services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:405-452"
+
+  - id: J-GATTC-01
+    domain: gatt-client
+    kind: inference
+    derivation: deductive
+    title: "普通应用可通过伪造整数 appId 跨应用断开、读写或强制注销他人 GATT 客户端连接"
+    statement: "由于 Server 层与底层 GattClientService 均不核验 appId 归属，任意持基础蓝牙权限的普通应用均可伪造 appId 跨应用操控或注销他人客户端连接。"
+    deps: [J-AUTHZ-01, F-GATTC-01, F-GATTC-02, F-GATTC-05]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:454-610; services/bluetooth/service/src/gatt/gatt_client_service.cpp:373-391"
+
+  - id: J-GATTC-02
+    domain: gatt-client
+    kind: inference
+    derivation: deductive
+    title: "BluetoothGattClientServer 其余 12 个未判空异步通知在空回调可达时会触发服务进程崩溃"
+    statement: "在回调包装对象远程代理指针为空可达的前提下，BluetoothGattClientServer 其余 12 个未判空的异步通知方法被触发时将导致蓝牙服务进程崩溃。"
+    deps: [J-CTX-02, F-GATTC-03, F-GAP-GATTC-CB-NULL]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:150-290"
+
+  - id: J-GATTC-03
+    domain: gatt-client
+    kind: inference
+    derivation: deductive
+    title: "普通应用循环调用 RegisterApplication 可耗尽 GATT 客户端回调容器或实例资源"
+    statement: "在 Server 容器与底层 GattClientService 均无注册配额限制的前提下，持基础蓝牙权限的普通应用可循环注册实例引发服务端资源耗尽。"
+    deps: [J-QUOTA-01, F-GATTC-01, F-GAP-GATTC-SRV-QUOTA, F-GAP-GATTC-SVC-QUOTA]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:405-452"
+
+  - id: J-GATTC-04
+    domain: gatt-client
+    kind: inference
+    derivation: deductive
+    title: "BluetoothGattClientServer 连接状态异步回调误将统计事件归属为蓝牙服务自身进程"
+    statement: "BluetoothGattClientServer 在连接状态异步回调中调用 IPCSkeleton，导致连接统计事件始终误记为蓝牙服务自身进程而非真实客户端。"
+    deps: [J-CTX-01, F-CTX-02, F-GATTC-04]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp:117-145"
+
+  # ================= domain: gatt-server (GATT Server 服务域) =================
+  - id: F-GATTS-01
+    domain: gatt-server
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothGattServerStub 将服务增删、注销与连接通知接口全部向普通应用开放"
+    statement: "BluetoothGattServerStub 将服务添加、清空、移除、应用注销及特征通知响应接口均设为非系统专属，持基础蓝牙权限的普通应用即可调用。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/ipc/src/bluetooth_gatt_server_stub.cpp:34-65 (isSystemApi=false, ACCESS_BLUETOOTH)"
+
+  - id: F-GATTS-02
+    domain: gatt-server
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "底层 GattServerService 通过 IsValidApplication 校验调用方 UID、PID 与 appId 归属"
+    statement: "底层 GattServerService 在 AddService、RemoveService、ClearServices 与 DeregisterApplication 中均核对调用方 UID、PID 与注册记录一致，失配时返回错误码。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/service/src/gatt/gatt_server_service.cpp:421-438,710-726 (rgraph-ab-01 回流证伪服务篡改假设)"
+
+  - id: F-GATTS-03
+    domain: gatt-server
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "ConvertBluetoothGattDevice 拦截 RET_NO_EXIST 已覆盖 GetDeviceRealAddr 全部失败情形"
+    statement: "ConvertBluetoothGattDevice 对非特权调用检查 GetDeviceRealAddr 返回码是否等于 RET_NO_EXIST，结合双态返回码实现已完整拦截无效虚拟地址。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:62-75; services/bluetooth/server/src/bluetooth_device_manager.cpp:162-180"
+
+  - id: F-GATTS-04
+    domain: gatt-server
+    kind: fact
+    provenance: code-mechanism
+    title: "GattServerCallbackImpl 仅单点检查回调指针非空而其余 10 个通知方法未判空"
+    statement: "GattServerCallbackImpl 仅在连接状态变更通知中判空远程回调指针，其余 10 个异步通知方法均未判空即直接解引用。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:203-292"
+
+  - id: F-GATTS-05
+    domain: gatt-server
+    kind: fact
+    provenance: code-mechanism
+    title: "GattServerCallbackImpl 在协议栈异步触发的连接状态变更通知中调用 IPCSkeleton"
+    statement: "GattServerCallbackImpl 在协议栈异步触发的连接状态变更通知中调用 IPCSkeleton 获取进程身份用于连接状态统计。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:213-228"
+
+  - id: F-GATTS-07
+    domain: gatt-server
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothGattServerServer::DeregisterApplication 忽略底层鉴权失败返回码并无条件擦除回调"
+    statement: "BluetoothGattServerServer::DeregisterApplication 在底层服务因进程归属失配返回错误码后未中止执行，仍无条件按 appId 擦除服务端回调表与地址映射项。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:645-661 (rgraph-ab-01 审计新发现)"
+
+  - id: F-GAP-GATTS-CB-NULL
+    domain: gatt-server
+    kind: fact
+    provenance: code-gap
+    title: "空回调入参或并发注销时底层协议栈仍可触发 GattServerCallbackImpl 空指针包装对象"
+    statement: "在客户端传入空回调对象或注销操作与协议栈事件并发交错时，底层协议栈仍可能调用 GattServerCallbackImpl 中远程代理指针为空的回调包装对象。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:203-292,380-430"
+
+  - id: J-GATTS-01
+    domain: gatt-server
+    kind: inference
+    derivation: deductive
+    title: "普通应用可调用 DeregisterApplication 传入他人 appId 跨应用抹除受害者 GATT Server 回调"
+    statement: "持基础蓝牙权限的普通应用传入他人 appId 调用 DeregisterApplication 时，底层服务虽拒绝注销，Server 层仍无条件抹除受害者回调导致其服务端事件全面瘫痪。"
+    deps: [J-AUTHZ-01, F-GATTS-01, F-GATTS-02, F-GATTS-07]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:645-661; services/bluetooth/service/src/gatt/gatt_server_service.cpp:544-565"
+
+  - id: J-GATTS-03
+    domain: gatt-server
+    kind: inference
+    derivation: deductive
+    title: "GattServerCallbackImpl 其余 10 个未判空异步通知在空回调可达时会触发服务进程崩溃"
+    statement: "在回调包装对象远程代理指针为空可达的前提下，GattServerCallbackImpl 其余 10 个未判空的异步通知方法被触发时将导致蓝牙服务进程崩溃。"
+    deps: [J-CTX-02, F-GATTS-04, F-GAP-GATTS-CB-NULL]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:203-292"
+
+  - id: J-GATTS-04
+    domain: gatt-server
+    kind: inference
+    derivation: deductive
+    title: "GattServerCallbackImpl 连接状态异步回调误将统计事件归属为蓝牙服务自身进程"
+    statement: "GattServerCallbackImpl 在连接状态异步回调中调用 IPCSkeleton，导致连接统计事件始终误记为蓝牙服务自身进程身份。"
+    deps: [J-CTX-01, F-CTX-02, F-GATTS-05]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp:213-228"
+
+  # ================= domain: ble-advertiser (BLE 广播服务域) =================
+  - id: F-ADV-01
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-mechanism
+    title: "GetAdvertiserHandle 通过应用容器登记已分配广播句柄与调用方进程的绑定关系"
+    statement: "BluetoothBleAdvertiserServer::GetAdvertiserHandle 通过应用容器记录已分配广播句柄与调用方进程身份及远程回调对象的绑定关系。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:557-560 (AddAdvHandle)"
+
+  - id: F-ADV-02
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothBleAdvertiserServer 的 StopAdvertising 校验归属而 Close 未核验广播句柄归属"
+    statement: "BluetoothBleAdvertiserServer 在 StopAdvertising 中调用 IsApplicationAdv 校验调用方归属，而在 Close 接口中未核验归属即直接停止并销毁广播句柄。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:452-485 (rgraph-ab-01 回流精化)"
+
+  - id: F-ADV-03
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-mechanism
+    title: "GetAdvertiserHandle 在解引用入参 callback 获取底层对象前未校验空指针"
+    statement: "BluetoothBleAdvertiserServer::GetAdvertiserHandle 在调用入参 callback 的成员方法获取远程对象前未校验 callback 是否为空指针。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:524-560"
+
+  - id: F-ADV-04
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-mechanism
+    title: "BLE 广播有效底层句柄为单字节整数且可枚举空间仅为 0 至 255"
+    statement: "BLE 广播底层句柄为 uint8_t 单字节无符号整数，有效广播句柄枚举空间仅为 0 至 255。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:455-485"
+
+  - id: F-ADV-05
+    domain: ble-advertiser
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothBleAdvertiserStub 向普通应用开放 Close 与句柄申请并将回调注册设为零权限"
+    statement: "BluetoothBleAdvertiserStub 将 BLE_CLOSE 与 BLE_GET_ADVERTISER_HANDLE 设为普通应用可调，并将 BLE_REGISTER_BLE_ADVERTISER_CALLBACK 权限设为 nullptr。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp:43-65; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-GAP-ADV-STUB-NULL
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothBleAdvertiserStub::GetAdvertiserHandleInner 反序列化空回调对象时未拦截即传入 Server"
+    statement: "BluetoothBleAdvertiserStub 在 GetAdvertiserHandleInner 中反序列化出空回调代理指针时未返回错误，直接传入 Server 层方法。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp:190-220"
+
+  - id: F-GAP-ADV-FANOUT
+    domain: ble-advertiser
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothBleAdvertiserServer 广播状态事件向全部已注册观察者广播而未按句柄归属过滤"
+    statement: "BluetoothBleAdvertiserServer 的广播数据设置与状态结果事件遍历通知全部已注册回调，未按 IsApplicationAdv 过滤句柄所属应用。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:145-198"
+
+  - id: J-ADV-01
+    domain: ble-advertiser
+    kind: inference
+    derivation: deductive
+    title: "普通应用向 GetAdvertiserHandle 传入空回调可触发蓝牙系统服务进程空指针崩溃"
+    statement: "在 GetAdvertiserHandle 向普通应用开放且 Stub 层透传空回调指针的前提下，普通应用传入空回调即可触发蓝牙服务进程空指针崩溃。"
+    deps: [J-CTX-02, F-ADV-03, F-ADV-05, F-GAP-ADV-STUB-NULL]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:524-560"
+
+  - id: J-ADV-02
+    domain: ble-advertiser
+    kind: inference
+    derivation: deductive
+    title: "普通应用可遍历 0 至 255 句柄调用 Close 跨应用强行关闭他人活跃 BLE 广播"
+    statement: "由于 BLE_CLOSE 向普通应用开放且 Server 层 Close 未校验 IsApplicationAdv，持基础蓝牙权限的普通应用可遍历单字节句柄强行关闭他人广播。"
+    deps: [J-AUTHZ-01, F-ADV-01, F-ADV-02, F-ADV-04, F-ADV-05]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:476-485; services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp:53"
+
+  - id: J-ADV-03
+    domain: ble-advertiser
+    kind: inference
+    derivation: deductive
+    title: "零权限应用可注册 BLE 广播观察者接收其他应用的广播句柄与状态变更事件"
+    statement: "在回调注册命令为零权限且广播结果事件未按句柄归属过滤的前提下，零权限应用可注册观察者窃听其他应用的广播句柄与状态结果。"
+    deps: [J-AUTHZ-02, F-ADV-01, F-ADV-05, F-GAP-ADV-FANOUT]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp:43; services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp:145-198"
+
+  # ================= domain: host-lifecycle (Host 全局状态域) =================
+  - id: F-HOST-01
+    domain: host-lifecycle
+    kind: fact
+    provenance: code-mechanism
+    title: "BluetoothHostServer 开关与扫描异步观察者在通知时读容器缓存而在统计上报时调 IPCSkeleton"
+    statement: "BluetoothHostServer 的蓝牙开关状态观察者与扫描状态观察者回调在通知客户端时从应用容器读取缓存进程号，但在上报系统统计事件时均调用了 IPCSkeleton。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_host_server.cpp:273-306,385-410"
+
+  - id: J-HOST-01
+    domain: host-lifecycle
+    kind: inference
+    derivation: deductive
+    title: "BluetoothHostServer 异步观察者调用 IPCSkeleton 导致开关与扫描统计事件进程归属错误"
+    statement: "BluetoothHostServer 在协议栈线程触发的开关与扫描状态回调中读取 IPCSkeleton，导致上报的系统事件始终归属到蓝牙服务进程而非触发客户端。"
+    deps: [J-CTX-01, F-CTX-02, F-HOST-01]
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_host_server.cpp:301-305,390-405"
+
+  # ================= domain: socket (蓝牙 Socket 传输服务域) =================
+  - id: F-SOCK-01
+    domain: socket
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothSocketStub 将客户端与服务端观察者注册注销命令设为 nullptr 零权限"
+    statement: "BluetoothSocketStub 将 REGISTER_CLIENT_OBSERVER、DEREGISTER_CLIENT_OBSERVER 与 DEREGISTER_SERVER_OBSERVER 的权限设为 nullptr，并将 LISTEN 与 CONNECT 向普通应用开放。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp:36-45; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-GAP-SOCK-QUOTA
+    domain: socket
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothSocketServer::RegisterClientObserver 追加观察者前未校验容器容量上限"
+    statement: "BluetoothSocketServer::RegisterClientObserver 在未校验权限与容器 MAX_MAP_SIZE 容量上限的情况下直接向观察者列表插入记录。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_socket_server.cpp:315-331"
+
+  - id: F-GAP-SOCK-DEREG
+    domain: socket
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothSocketServer::DeregisterClientObserver 仅按地址与 UUID 擦除记录而未校验归属"
+    statement: "BluetoothSocketServer::DeregisterClientObserver 未校验调用方权限及观察者对象身份，仅按传入的设备地址与 UUID 匹配并擦除客户端观察者。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_socket_server.cpp:333-352"
+
+  - id: F-GAP-SOCK-LISTEN-FD
+    domain: socket
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothSocketServer::Listen 先分配底层监听描述符再校验 observer 非空且早退未回滚"
+    statement: "BluetoothSocketServer::Listen 在校验入参 observer 是否为空之前先调用底层分配了监听文件描述符，当 observer 为空早退时未关闭已分配的监听通道。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_socket_server.cpp:271-291"
+
+  - id: J-SOCK-01
+    domain: socket
+    kind: inference
+    derivation: deductive
+    title: "零权限应用可循环调用 RegisterClientObserver 无上限耗尽蓝牙服务观察者容器内存"
+    statement: "在 REGISTER_CLIENT_OBSERVER 为零权限且 Server 层无容器容量配额的前提下，任意零权限应用可循环注册观察者耗尽蓝牙服务进程内存。"
+    deps: [J-QUOTA-01, J-AUTHZ-02, F-SOCK-01, F-GAP-SOCK-QUOTA]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp:42; services/bluetooth/server/src/bluetooth_socket_server.cpp:315-331"
+
+  - id: J-SOCK-02
+    domain: socket
+    kind: inference
+    derivation: deductive
+    title: "零权限应用可调用 DeregisterClientObserver 按地址与 UUID 跨应用移除他人 Socket 观察者"
+    statement: "在 DEREGISTER_CLIENT_OBSERVER 为零权限且 Server 层仅按地址与 UUID 擦除记录的前提下，零权限应用可跨应用摘除他人已注册的 Socket 连接观察者。"
+    deps: [J-AUTHZ-01, J-AUTHZ-02, F-SOCK-01, F-GAP-SOCK-DEREG]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp:43; services/bluetooth/server/src/bluetooth_socket_server.cpp:333-352"
+
+  - id: J-SOCK-03
+    domain: socket
+    kind: inference
+    derivation: deductive
+    title: "普通应用向 Listen 传入空 observer 可触发底层监听文件描述符与蓝牙通道泄漏"
+    statement: "在 Listen 向普通应用开放且先申请底层监听描述符后因空 observer 早退不回滚的前提下，普通应用重复传入空 observer 可耗尽服务进程文件描述符与监听通道。"
+    deps: [J-LIFE-02, F-SOCK-01, F-GAP-SOCK-LISTEN-FD]
+    status: conditional
+    evidence: "services/bluetooth/server/src/bluetooth_socket_server.cpp:271-291"
+
+  # ================= domain: hfp-hf (HFP 免提通话客户端服务域) =================
+  - id: F-HFPHF-01
+    domain: hfp-hf
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothHfpHfStub 将通话设备查询、DTMF 发送与观察者注册命令全部设为零权限"
+    statement: "BluetoothHfpHfStub 将设备状态查询、SCO 状态查询、BT_HFP_HF_SEND_DTMF_TONE 与 BT_HFP_HF_REGISTER_OBSERVER 的权限指针均配置为 nullptr。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp:40-43,76-77; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-GAP-HFPHF-CMD-PERM
+    domain: hfp-hf
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothHfpHfServer 在设备查询与 SendDTMFTone 方法体内未执行任何二次权限校验"
+    statement: "BluetoothHfpHfServer 的 GetDevicesByStates、GetDeviceState、GetScoState 与 SendDTMFTone 方法体均未调用 PermissionManager 校验调用方蓝牙权限。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp:303-362"
+
+  - id: F-GAP-HFPHF-OBS-PERM
+    domain: hfp-hf
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothHfpHfServer 注册观察者与派发本机号码及运营商通知时均未校验权限"
+    statement: "BluetoothHfpHfServer 在 RegisterObserver 及 HfpHfServerObserver 派发号码与运营商通知时均未校验客户端令牌是否持有蓝牙或通话权限。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp:186-213,420-445"
+
+  - id: J-HFPHF-01
+    domain: hfp-hf
+    kind: inference
+    derivation: deductive
+    title: "零权限应用可查询当前免提通话设备并调用 SendDTMFTone 向活跃通话注入按键音"
+    statement: "在 Stub 命令为零权限且 Server 层无二次鉴权的前提下，任意零权限应用均可获取在连免提设备地址并在活跃通话中注入任意 DTMF 按键音。"
+    deps: [J-AUTHZ-02, F-HFPHF-01, F-GAP-HFPHF-CMD-PERM]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp:40-43,76; services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp:303-362"
+
+  - id: J-HFPHF-02
+    domain: hfp-hf
+    kind: inference
+    derivation: deductive
+    title: "零权限应用可注册 HFP 免提观察者越权接收用户电话本机号码与运营商状态通知"
+    statement: "在观察者注册命令为零权限且通知派发路径未校验权限的前提下，零权限应用可订阅并接收本机用户电话号码与运营商变更事件。"
+    deps: [J-AUTHZ-02, F-HFPHF-01, F-GAP-HFPHF-OBS-PERM]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp:77; services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp:186-213"
+
+  # ================= domain: hid-host (HID 外设主机服务域) =================
+  - id: F-HID-01
+    domain: hid-host
+    kind: fact
+    provenance: ipc-table
+    role: benign_guard
+    title: "BluetoothHidHostStub 对外设连接与断连命令强制校验系统级应用与 MANAGE_BLUETOOTH 权限"
+    statement: "BluetoothHidHostStub 将 COMMAND_CONNECT 与 COMMAND_DISCONNECT 的 isSystemApi 设为真并要求 MANAGE_BLUETOOTH 权限，非系统应用在 Stub 层即被拒绝。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp:39-42; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-HID-02
+    domain: hid-host
+    kind: fact
+    provenance: ipc-table
+    title: "BluetoothHidHostStub 将观察者注册与注销命令的权限指针配置为 nullptr"
+    statement: "BluetoothHidHostStub 将 COMMAND_REGISTER_OBSERVER 与 COMMAND_DEREGISTER_OBSERVER 的权限指针配置为 nullptr，未在 Stub 层拦截零权限进程。"
+    deps: []
+    status: verified
+    basis: computation
+    evidence: "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp:45-48; workspace/rgraph/ohos_bluetooth/scan_report.json"
+
+  - id: F-HID-03
+    domain: hid-host
+    kind: fact
+    provenance: code-mechanism
+    role: benign_guard
+    title: "BluetoothHidHostServer::RegisterObserver 在登记前强制检查 MAX_MAP_SIZE 容量上限"
+    statement: "BluetoothHidHostServer::RegisterObserver 在写入观察者容器前检查当前元素数是否达到 MAX_MAP_SIZE 上限，超限时拒绝注册。"
+    deps: []
+    status: verified
+    basis: stated
+    evidence: "services/bluetooth/server/src/bluetooth_hid_host_server.cpp:159-176"
+
+  - id: F-GAP-HID-API9-PERM
+    domain: hid-host
+    kind: fact
+    provenance: code-gap
+    title: "BluetoothHidHostServer 连接状态通知对低于 API 10 的非原生应用跳过权限校验"
+    statement: "BluetoothHidHostServer 在 OnConnectionStateChanged 派发通知时仅对原生进程或 API 版本不低于 10 的应用校验 ACCESS_BLUETOOTH 权限，旧版 API 非原生应用免检放行。"
+    deps: []
+    status: unverified
+    evidence: "services/bluetooth/server/src/bluetooth_hid_host_server.cpp:97-115"
+
+  - id: J-HID-01
+    domain: hid-host
+    kind: inference
+    derivation: deductive
+    title: "目标 API 低于 10 的零权限非原生应用可注册 HID 观察者越权接收外设连接状态通知"
+    statement: "在观察者注册命令为零权限且通知派发对低版本 API 非原生应用跳过鉴权的前提下，零权限旧版 API 应用可越权接收 HID 外设连接状态与设备地址通知。"
+    deps: [J-AUTHZ-02, F-HID-02, F-GAP-HID-API9-PERM]
+    status: conditional
+    evidence: "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp:45-46; services/bluetooth/server/src/bluetooth_hid_host_server.cpp:97-115"
+
+changelog:
+  - date: "2026-12-29"
+    change: |
+      重构为 L0 -> L1 -> L2 三层跨仓可继承图谱架构（v3）：
+      1. 抽离 L0 通用安全公理（rg-core-security.yaml）与 L1 OpenHarmony SA 平台底座（rg-platform-ohos-sa.yaml），本文件仅保留 L2 蓝牙仓库专属事实与推论（inheritable: false）；
+      2. 为全部已证实良性防御节点显式标注 role: benign_guard，支持可视化工作台按防御角色、层级与核销状态一键筛选。

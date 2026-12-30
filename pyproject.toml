@@ -1,43 +1,34 @@
-# DIG development workspace
-#
-# This file is local-dev metadata. It is not a fourth release package.
-# Install the three distributions from packages/ (or dist/*.whl).
-# pytest uses pythonpath = src; you do not need `pip install .`.
-
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dig-dev"
-version = "0.0.0"
-description = "DIG monorepo development environment. Not a release distribution."
+name = "rgraph"
+version = "0.2.0"
+description = "Domain Reasoning Graph & Business-Invariant Knowledge Engine for Multi-Stage Code Auditing"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
-authors = [{ name = "dig" }]
-keywords = ["development", "mcp"]
-classifiers = ["Private :: Do Not Upload"]
 dependencies = [
     "PyYAML>=6.0",
-    "pypdf>=4.0,<7",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0",
-    "pypdf>=4.0",
-    "mcp==1.28.1",
+    "pytest>=8.0",
+    "jsonschema>=4.20",
 ]
 
-[tool.setuptools]
-packages = []
+[project.scripts]
+rgraph = "rgraph.cli:main"
 
-[tool.pytest.ini_options]
-pythonpath = ["src", "scripts"]
-testpaths = ["tests"]
-addopts = "-q --import-mode=importlib"
-cache_dir = ".artifacts/pytest-cache"
+[tool.setuptools.packages.find]
+include = ["rgraph*"]
 
-[tool.pyright]
-extraPaths = ["src"]
+[tool.setuptools.package-data]
+rgraph = [
+    "_bundled/assets/*.html",
+    "_bundled/common/*.yaml",
+    "_bundled/probes/*.yaml",
+    "_bundled/skill/scripts/*.py",
+    "_bundled/skill/assets/*.html",
+]

@@ -1,0 +1,1393 @@
+{
+  "lock_version": 1,
+  "locked_at": "2026-12-29T14:07:23+0800",
+  "graph_yaml": "rg-repo-ohos-bluetooth.yaml",
+  "repo_root": "workspace/targetRepo_communication_bluetooth-master",
+  "locked_node_count": 65,
+  "locked_anchor_count": 93,
+  "unresolved_on_lock": [
+    {
+      "node_id": "J-AUTHZ-01",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    },
+    {
+      "node_id": "J-AUTHZ-02",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    },
+    {
+      "node_id": "J-LIFE-02",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    },
+    {
+      "node_id": "J-CTX-02",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    },
+    {
+      "node_id": "F-QUOTA-02",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    },
+    {
+      "node_id": "J-QUOTA-01",
+      "raw_path": "workspace/rgraph/ohos_bluetooth/scan_report.json",
+      "line_start": 0,
+      "line_end": 0,
+      "reason": "missing_file"
+    }
+  ],
+  "nodes": {
+    "F-GAP-WPTR-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "commonlibrary_c_utils/base/include/refbase.h",
+        "rel_path": "targetRepo_DepeFiles/commonlibrary_c_utils/base/include/refbase.h",
+        "line_start": 1234,
+        "line_end": 1237,
+        "snippet_sha256": "549730656692eb26b5ad207898089511616b34426a790cd323fcecb40d0de7a5",
+        "line_count": 4,
+        "head_line": "    inline T *operator->() const",
+        "locked_file_lines": 1560,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "1234-1237"
+      }
+    ],
+    "F-AUTHZ-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "rel_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "line_start": 181,
+        "line_end": 206,
+        "snippet_sha256": "77e702f117ac9cd0f3547f5802a3dbe2b583118707a9d834b817b793bbde7cd7",
+        "line_count": 26,
+        "head_line": "     *",
+        "locked_file_lines": 286,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "181-206"
+      }
+    ],
+    "F-AUTHZ-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "rel_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "line_start": 198,
+        "line_end": 205,
+        "snippet_sha256": "7fabc2cc114eb76937f8f32784cf87c7258421a82aa91b45471c25465ece5a49",
+        "line_count": 8,
+        "head_line": "     * @Description Check whether the caller is hap.",
+        "locked_file_lines": 286,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "198-205"
+      }
+    ],
+    "F-AUTHZ-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_central_manager_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_central_manager_server.cpp",
+        "line_start": 1037,
+        "line_end": 1126,
+        "snippet_sha256": "595db67f5be6cc724be412252b3c2157e2615ada2b45cac5da697d54138ec186",
+        "line_count": 90,
+        "head_line": "{",
+        "locked_file_lines": 2096,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "1037-1126"
+      }
+    ],
+    "F-AUTHZ-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "rel_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "line_start": 181,
+        "line_end": 205,
+        "snippet_sha256": "2dbccb8c68f61964348d62a36616611d62af970e4041e5fed19b337ba5720750",
+        "line_count": 25,
+        "head_line": "     *",
+        "locked_file_lines": 286,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "181-205"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "line_start": 280,
+        "line_end": 296,
+        "snippet_sha256": "0661f005477bc633e5c048b7e86412d656b0b0167f9edb96efc646e099af6876",
+        "line_count": 17,
+        "head_line": "            impl_->SetDeviceConnectable(state);",
+        "locked_file_lines": 2975,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "280-296"
+      }
+    ],
+    "F-PRIV-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "rel_path": "services/bluetooth/service/src/permission/permission_manager.h",
+        "line_start": 247,
+        "line_end": 255,
+        "snippet_sha256": "011d9a75654a6c9b2805bc863a0bf8367494659da2e5207776f9ed2fb0570f77",
+        "line_count": 9,
+        "head_line": "    static bool IsUseRealAddr();",
+        "locked_file_lines": 286,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "247-255"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/service/src/permission/permission_manager.cpp",
+        "rel_path": "services/bluetooth/service/src/permission/permission_manager.cpp",
+        "line_start": 391,
+        "line_end": 405,
+        "snippet_sha256": "982e51a1eb124bd367582e56af9614dae9f7b56f4dab2fe6bb01efc21fe010a3",
+        "line_count": 15,
+        "head_line": "bool PermissionManager::IsUseRealAddr(const uint64_t &fullTokenId)",
+        "locked_file_lines": 508,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "391-405"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 60,
+        "line_end": 75,
+        "snippet_sha256": "b088c43728b0039be434a76974ef753f2c5ee96abf3e9b73fa3b71b5adcd60b1",
+        "line_count": 16,
+        "head_line": "        device = (bluetooth::GattDevice)bluetoothDevice;",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "60-75"
+      }
+    ],
+    "F-PRIV-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "line_start": 162,
+        "line_end": 180,
+        "snippet_sha256": "c3e2c56b30aecc816ac74537e59bc52281cdc40f8c347dc072c7f9aa2635862b",
+        "line_count": 19,
+        "head_line": "int32_t BluetoothDeviceManager::GetDeviceRealAddr(const RawAddress &randomAddr, RawAddress &realAddr)",
+        "locked_file_lines": 827,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "162-180"
+      }
+    ],
+    "J-PRIV-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "line_start": 162,
+        "line_end": 180,
+        "snippet_sha256": "c3e2c56b30aecc816ac74537e59bc52281cdc40f8c347dc072c7f9aa2635862b",
+        "line_count": 19,
+        "head_line": "int32_t BluetoothDeviceManager::GetDeviceRealAddr(const RawAddress &randomAddr, RawAddress &realAddr)",
+        "locked_file_lines": 827,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "162-180"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 62,
+        "line_end": 75,
+        "snippet_sha256": "d27e582fb8e7b8c832912af5ef837235d67c13b506d6a63815227512793fc395",
+        "line_count": 14,
+        "head_line": "            return true;",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "62-75"
+      }
+    ],
+    "F-LIFE-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 39,
+        "line_end": 39,
+        "snippet_sha256": "5bd107bbe3b9df35e96af4b9125b92aebdc4e28f19df2ebd8e1fd50a5a136b3a",
+        "line_count": 1,
+        "head_line": "    wptr<IRemoteObject> remote;",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "39-39"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 111,
+        "line_end": 111,
+        "snippet_sha256": "a629e1528b1075c7a39aaa0ccfaafc3cfd9702586afc40ed7392b34c16ed94ee",
+        "line_count": 1,
+        "head_line": "    if (!app.remote->AddDeathRecipient(deathRecipient_)) {",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "111-111"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 129,
+        "line_end": 129,
+        "snippet_sha256": "85cb5ad4566718621355ac711cfddcbc51fba053b67dee67cdbfcac41fdf5a98",
+        "line_count": 1,
+        "head_line": "        it->remote->RemoveDeathRecipient(deathRecipient_);",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "129-129"
+      },
+      {
+        "anchor_idx": 3,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 141,
+        "line_end": 141,
+        "snippet_sha256": "9559265318113470226f66d952907c05b9dce28780035658dbd94efe566e1c03",
+        "line_count": 1,
+        "head_line": "        it.remote->RemoveDeathRecipient(deathRecipient_);",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "141-141"
+      }
+    ],
+    "F-LIFE-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 65,
+        "line_end": 65,
+        "snippet_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "line_count": 1,
+        "head_line": "",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "65-65"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 172,
+        "line_end": 176,
+        "snippet_sha256": "0385bb047ce70f22c0efbb455768ed961373962b3329a21d8ffd07c44aa27bb4",
+        "line_count": 5,
+        "head_line": "        HILOGE(\"Invalid remote\");",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "172-176"
+      }
+    ],
+    "F-LIFE-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 85,
+        "line_end": 105,
+        "snippet_sha256": "4edd859aa14001a5f667f2842477732491922f0f24ce45868080942d1b402c65",
+        "line_count": 21,
+        "head_line": "    explicit SystemStateObserver(BluetoothGattServerServer::impl *impl) : impl_(impl){};",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "85-105"
+      }
+    ],
+    "F-GAP-LIFE-RACE": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 100,
+        "line_end": 145,
+        "snippet_sha256": "98adbb0be725934a50b1a8311269d1e9aaa1eba579996468ec6ce86e105e5db2",
+        "line_count": 46,
+        "head_line": "template <typename T>",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "100-145"
+      }
+    ],
+    "J-LIFE-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 111,
+        "line_end": 111,
+        "snippet_sha256": "a629e1528b1075c7a39aaa0ccfaafc3cfd9702586afc40ed7392b34c16ed94ee",
+        "line_count": 1,
+        "head_line": "    if (!app.remote->AddDeathRecipient(deathRecipient_)) {",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "111-111"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 129,
+        "line_end": 129,
+        "snippet_sha256": "85cb5ad4566718621355ac711cfddcbc51fba053b67dee67cdbfcac41fdf5a98",
+        "line_count": 1,
+        "head_line": "        it->remote->RemoveDeathRecipient(deathRecipient_);",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "129-129"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "rel_path": "services/bluetooth/server/src/bluetooth_application_container.h",
+        "line_start": 141,
+        "line_end": 141,
+        "snippet_sha256": "9559265318113470226f66d952907c05b9dce28780035658dbd94efe566e1c03",
+        "line_count": 1,
+        "head_line": "        it.remote->RemoveDeathRecipient(deathRecipient_);",
+        "locked_file_lines": 193,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "141-141"
+      }
+    ],
+    "F-QUOTA-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 499,
+        "line_end": 504,
+        "snippet_sha256": "17176230d503b6ce5821aa234de8039a1c06a1d56d797133155d038e82a6b9ec",
+        "line_count": 6,
+        "head_line": "        if (pimpl->observers_.Size() > MAX_MAP_SIZE) {",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "499-504"
+      }
+    ],
+    "F-GATTC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_gatt_client_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_gatt_client_stub.cpp",
+        "line_start": 35,
+        "line_end": 80,
+        "snippet_sha256": "0c14a4fb90bae052ad981bd1d3332e08a2622bd4e972bc53ddca3a3702de6694",
+        "line_count": 46,
+        "head_line": "const std::map<uint32_t, BluetoothGattClientStub::GattClientStubFuncPerm> BluetoothGattClientStub::memberFuncMap_ = {",
+        "locked_file_lines": 438,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "35-80"
+      }
+    ],
+    "F-GATTC-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 454,
+        "line_end": 610,
+        "snippet_sha256": "a30e9e82b12fe4db9d7c9d03fb6b32bbec8ad4e03607c70aabd6a43349612684",
+        "line_count": 157,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "454-610"
+      }
+    ],
+    "F-GATTC-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 117,
+        "line_end": 290,
+        "snippet_sha256": "2ffc9efa1f055fff9999923474ed8eb577f5475f50e7d914577699086c9fb14f",
+        "line_count": 174,
+        "head_line": "    {",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "117-290"
+      }
+    ],
+    "F-GATTC-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 117,
+        "line_end": 145,
+        "snippet_sha256": "5b263df428dac541f1eb79449867d5d9aea12b1c64997019f4f3be119143c6d5",
+        "line_count": 29,
+        "head_line": "    {",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "117-145"
+      }
+    ],
+    "F-GATTC-05": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/gatt/gatt_client_service.cpp",
+        "rel_path": "services/bluetooth/service/src/gatt/gatt_client_service.cpp",
+        "line_start": 373,
+        "line_end": 391,
+        "snippet_sha256": "2c9ef32f650729a6d123cc74647b8c209df6599bf1ef55deef688769d784c9f4",
+        "line_count": 19,
+        "head_line": "int GattClientService::DeregisterApplication(int appId)",
+        "locked_file_lines": 848,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "373-391"
+      }
+    ],
+    "F-GAP-GATTC-CB-NULL": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 117,
+        "line_end": 290,
+        "snippet_sha256": "2ffc9efa1f055fff9999923474ed8eb577f5475f50e7d914577699086c9fb14f",
+        "line_count": 174,
+        "head_line": "    {",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "117-290"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 405,
+        "line_end": 490,
+        "snippet_sha256": "a3fc11abe4ef5607fe60e1d249b02bae341bf42a8474dca2e7873a905ead8721",
+        "line_count": 86,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "405-490"
+      }
+    ],
+    "F-GAP-GATTC-SRV-QUOTA": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 405,
+        "line_end": 452,
+        "snippet_sha256": "6344895c315fd12d3fdfc63bd2d2d5b795452c9cf395c817c372319b47f6db78",
+        "line_count": 48,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "405-452"
+      }
+    ],
+    "F-GAP-GATTC-SVC-QUOTA": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 405,
+        "line_end": 452,
+        "snippet_sha256": "6344895c315fd12d3fdfc63bd2d2d5b795452c9cf395c817c372319b47f6db78",
+        "line_count": 48,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "405-452"
+      }
+    ],
+    "J-GATTC-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 454,
+        "line_end": 610,
+        "snippet_sha256": "a30e9e82b12fe4db9d7c9d03fb6b32bbec8ad4e03607c70aabd6a43349612684",
+        "line_count": 157,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "454-610"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/service/src/gatt/gatt_client_service.cpp",
+        "rel_path": "services/bluetooth/service/src/gatt/gatt_client_service.cpp",
+        "line_start": 373,
+        "line_end": 391,
+        "snippet_sha256": "2c9ef32f650729a6d123cc74647b8c209df6599bf1ef55deef688769d784c9f4",
+        "line_count": 19,
+        "head_line": "int GattClientService::DeregisterApplication(int appId)",
+        "locked_file_lines": 848,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "373-391"
+      }
+    ],
+    "J-GATTC-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 150,
+        "line_end": 290,
+        "snippet_sha256": "c834d00b5a7a6fc257173ef7b720e19a7c132322dc0eaea75fcd987e45c1cda5",
+        "line_count": 141,
+        "head_line": "        OHOS::bluetooth::FreezeUtil::GetInstance()->RequestActive(GetPid(), GetUid(), \"OnCharacteristicChanged\");",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "150-290"
+      }
+    ],
+    "J-GATTC-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 405,
+        "line_end": 452,
+        "snippet_sha256": "6344895c315fd12d3fdfc63bd2d2d5b795452c9cf395c817c372319b47f6db78",
+        "line_count": 48,
+        "head_line": "{",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "405-452"
+      }
+    ],
+    "J-GATTC-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_client_server.cpp",
+        "line_start": 117,
+        "line_end": 145,
+        "snippet_sha256": "5b263df428dac541f1eb79449867d5d9aea12b1c64997019f4f3be119143c6d5",
+        "line_count": 29,
+        "head_line": "    {",
+        "locked_file_lines": 791,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "117-145"
+      }
+    ],
+    "F-GATTS-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_gatt_server_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_gatt_server_stub.cpp",
+        "line_start": 34,
+        "line_end": 65,
+        "snippet_sha256": "3ba55e7cda880bdd661da7b4e23e296cd8433e8675accbe5464ee9339882089a",
+        "line_count": 32,
+        "head_line": "const std::map<uint32_t, BluetoothGattServerStub::GattServerStubFuncPerm> BluetoothGattServerStub::memberFuncMap_ = {",
+        "locked_file_lines": 316,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "34-65"
+      }
+    ],
+    "F-GATTS-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "rel_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "line_start": 421,
+        "line_end": 438,
+        "snippet_sha256": "00f5328f76125603448093293d46aec9bf1c742ba79a98e89d2c7bfa19fea3c9",
+        "line_count": 18,
+        "head_line": "bool GattServerService::impl::IsValidApplication(int appId, int32_t pid)",
+        "locked_file_lines": 726,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "421-438"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "rel_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "line_start": 710,
+        "line_end": 726,
+        "snippet_sha256": "67c86af60d68e8d380753c839f85f89fbb97cc1a8c01393b151375805c4379f0",
+        "line_count": 17,
+        "head_line": "    HILOGI(\"appId: %{public}d, addr: %{public}s\", appId, GetEncryptAddr(deviceId).c_str());",
+        "locked_file_lines": 726,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "710-726"
+      }
+    ],
+    "F-GATTS-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 62,
+        "line_end": 75,
+        "snippet_sha256": "d27e582fb8e7b8c832912af5ef837235d67c13b506d6a63815227512793fc395",
+        "line_count": 14,
+        "head_line": "            return true;",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "62-75"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_device_manager.cpp",
+        "line_start": 162,
+        "line_end": 180,
+        "snippet_sha256": "c3e2c56b30aecc816ac74537e59bc52281cdc40f8c347dc072c7f9aa2635862b",
+        "line_count": 19,
+        "head_line": "int32_t BluetoothDeviceManager::GetDeviceRealAddr(const RawAddress &randomAddr, RawAddress &realAddr)",
+        "locked_file_lines": 827,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "162-180"
+      }
+    ],
+    "F-GATTS-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 203,
+        "line_end": 292,
+        "snippet_sha256": "0f0afdb2300164368e59448db76ef0dcd54be74547aa8a7b075677a8abc6be6f",
+        "line_count": 90,
+        "head_line": "    {",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "203-292"
+      }
+    ],
+    "F-GATTS-05": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 213,
+        "line_end": 228,
+        "snippet_sha256": "9cdbf153e65becd22bacb093b9a13e760878552d41e056b6170a2ec2277703b3",
+        "line_count": 16,
+        "head_line": "    {",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "213-228"
+      }
+    ],
+    "F-GATTS-07": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 645,
+        "line_end": 661,
+        "snippet_sha256": "d8881076e72f20de9b42a854f4fa1b98f9dca05384a7a8c2f7d4974dbeabce94",
+        "line_count": 17,
+        "head_line": "int BluetoothGattServerServer::DeregisterApplication(int32_t appId)",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "645-661"
+      }
+    ],
+    "F-GAP-GATTS-CB-NULL": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 203,
+        "line_end": 292,
+        "snippet_sha256": "0f0afdb2300164368e59448db76ef0dcd54be74547aa8a7b075677a8abc6be6f",
+        "line_count": 90,
+        "head_line": "    {",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "203-292"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 380,
+        "line_end": 430,
+        "snippet_sha256": "3a8c178805de8ff8a6840036df10ec379a1b83eb4a67122dd983eb2aedc398ae",
+        "line_count": 51,
+        "head_line": "    BluetoothGattServerServer &owner): callback_(callback), owner_(owner) {}",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "380-430"
+      }
+    ],
+    "J-GATTS-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 645,
+        "line_end": 661,
+        "snippet_sha256": "d8881076e72f20de9b42a854f4fa1b98f9dca05384a7a8c2f7d4974dbeabce94",
+        "line_count": 17,
+        "head_line": "int BluetoothGattServerServer::DeregisterApplication(int32_t appId)",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "645-661"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "rel_path": "services/bluetooth/service/src/gatt/gatt_server_service.cpp",
+        "line_start": 544,
+        "line_end": 565,
+        "snippet_sha256": "bd908943dd85ec6cb1c8e0ef3fe9e6258bf6ba68d81d06abfa292ac13edf4835",
+        "line_count": 22,
+        "head_line": "}",
+        "locked_file_lines": 726,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "544-565"
+      }
+    ],
+    "J-GATTS-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 203,
+        "line_end": 292,
+        "snippet_sha256": "0f0afdb2300164368e59448db76ef0dcd54be74547aa8a7b075677a8abc6be6f",
+        "line_count": 90,
+        "head_line": "    {",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "203-292"
+      }
+    ],
+    "J-GATTS-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_gatt_server_server.cpp",
+        "line_start": 213,
+        "line_end": 228,
+        "snippet_sha256": "9cdbf153e65becd22bacb093b9a13e760878552d41e056b6170a2ec2277703b3",
+        "line_count": 16,
+        "head_line": "    {",
+        "locked_file_lines": 728,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "213-228"
+      }
+    ],
+    "F-ADV-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 557,
+        "line_end": 560,
+        "snippet_sha256": "6bb660c336b2aa34181ab6f92a1ca50cfa713b0d3c7e0fd5d67fc5aedfe0b25d",
+        "line_count": 4,
+        "head_line": "    // Get advertiser handle successed, add it to application",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "557-560"
+      }
+    ],
+    "F-ADV-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 452,
+        "line_end": 485,
+        "snippet_sha256": "d8b5dab02c81d8d4763de0f6d45fec62b9a83f5a5ca13141252980017b204214",
+        "line_count": 34,
+        "head_line": "int BluetoothBleAdvertiserServer::StopAdvertising(int32_t advHandle)",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "452-485"
+      }
+    ],
+    "F-ADV-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 524,
+        "line_end": 560,
+        "snippet_sha256": "eaf03db35a66f6156e3ed5a779a145f9867b173dc4b13bad48cd2fb377bfa479",
+        "line_count": 37,
+        "head_line": "int32_t BluetoothBleAdvertiserServer::GetAdvertiserHandle(int32_t &advHandle,",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "524-560"
+      }
+    ],
+    "F-ADV-04": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 455,
+        "line_end": 485,
+        "snippet_sha256": "19ee59fd3048e320b70cdfc19d1f7a7295afe5d6ec3e58eafd306d41593a52bd",
+        "line_count": 31,
+        "head_line": "    int uid = IPCSkeleton::GetCallingUid();",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "455-485"
+      }
+    ],
+    "F-ADV-05": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "line_start": 43,
+        "line_end": 65,
+        "snippet_sha256": "5db9c3e4b1b770de6e1588c2d8fd15f3d8b9dcdd60911591787409ffa27b5c08",
+        "line_count": 23,
+        "head_line": "    {STUB_FUNC(BLE_REGISTER_BLE_ADVERTISER_CALLBACK, RegisterBleAdvertiserCallbackInner, nullptr)},",
+        "locked_file_lines": 249,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "43-65"
+      }
+    ],
+    "F-GAP-ADV-STUB-NULL": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "line_start": 190,
+        "line_end": 220,
+        "snippet_sha256": "d985f70081e59d1cae62b5a006107bc233fbac85c22e0a70ab50aba2e04e31cc",
+        "line_count": 31,
+        "head_line": "        HILOGW(\"read advData failed\");",
+        "locked_file_lines": 249,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "190-220"
+      }
+    ],
+    "F-GAP-ADV-FANOUT": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 145,
+        "line_end": 198,
+        "snippet_sha256": "42426b3ce1a743ead183489cd7eccd564cede1e9dd7b5618e3f9d6e9b1494843",
+        "line_count": 54,
+        "head_line": "                sptr->advPreemptionCV.notify_all();",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "145-198"
+      }
+    ],
+    "J-ADV-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 524,
+        "line_end": 560,
+        "snippet_sha256": "eaf03db35a66f6156e3ed5a779a145f9867b173dc4b13bad48cd2fb377bfa479",
+        "line_count": 37,
+        "head_line": "int32_t BluetoothBleAdvertiserServer::GetAdvertiserHandle(int32_t &advHandle,",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "524-560"
+      }
+    ],
+    "J-ADV-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 476,
+        "line_end": 485,
+        "snippet_sha256": "bc3a3296ab2151eb85fe92c45fc04ce3918cf129849e139b668b44bad83f5011",
+        "line_count": 10,
+        "head_line": "void BluetoothBleAdvertiserServer::Close(int32_t advHandle)",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "476-485"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "line_start": 53,
+        "line_end": 53,
+        "snippet_sha256": "7949158cc06589fe0ca01acf195bf5db38233ceddd8f5501741917a8f23e27da",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(BLE_CLOSE, CloseInner, CHECK_PERM(false, {DISCOVER_BLUETOOTH}, {ACCESS_BLUETOOTH}))},",
+        "locked_file_lines": 249,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "53-53"
+      }
+    ],
+    "J-ADV-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_ble_advertiser_stub.cpp",
+        "line_start": 43,
+        "line_end": 43,
+        "snippet_sha256": "ab8b1a9b3c3c12dd2be5b6f9df15380261f1e3c63d47e3e6673c60f4e3916b99",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(BLE_REGISTER_BLE_ADVERTISER_CALLBACK, RegisterBleAdvertiserCallbackInner, nullptr)},",
+        "locked_file_lines": 249,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "43-43"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_ble_advertiser_server.cpp",
+        "line_start": 145,
+        "line_end": 198,
+        "snippet_sha256": "42426b3ce1a743ead183489cd7eccd564cede1e9dd7b5618e3f9d6e9b1494843",
+        "line_count": 54,
+        "head_line": "                sptr->advPreemptionCV.notify_all();",
+        "locked_file_lines": 886,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "145-198"
+      }
+    ],
+    "F-HOST-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "line_start": 273,
+        "line_end": 306,
+        "snippet_sha256": "af36e82da5f624039a8c43fc20c1d787088a759244b50aaf0ce21a53eb94d495",
+        "line_count": 34,
+        "head_line": "    void OnStateChange(const bluetooth::BTTransport transport, const BTStateID state) override",
+        "locked_file_lines": 2975,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "273-306"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "line_start": 385,
+        "line_end": 410,
+        "snippet_sha256": "0eb2d817014fc856c57124e0bd437ae6d7687f5bdf165ff68d76adea7bc4ef9b",
+        "line_count": 26,
+        "head_line": "    {",
+        "locked_file_lines": 2975,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "385-410"
+      }
+    ],
+    "J-HOST-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "line_start": 301,
+        "line_end": 305,
+        "snippet_sha256": "e2b15e581fb855faf8b47504d558791712803d4eb09403933b38d02adb91fdd0",
+        "line_count": 5,
+        "head_line": "            if (state == BTStateID::STATE_TURN_ON || state == BTStateID::STATE_TURN_OFF) {",
+        "locked_file_lines": 2975,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "301-305"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_host_server.cpp",
+        "line_start": 390,
+        "line_end": 405,
+        "snippet_sha256": "fde4bf034d54678554c7cfeffa120c838e82eb66272534a0f57d93eb977b4356",
+        "line_count": 16,
+        "head_line": "            if (BluetoothBleCentralManagerServer::IsResourceScheduleApp(pid)) {",
+        "locked_file_lines": 2975,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "390-405"
+      }
+    ],
+    "F-SOCK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "line_start": 36,
+        "line_end": 45,
+        "snippet_sha256": "856fa12465722fb27baff1c2b34dfa15481a0aaa038a7693146dd9b0e47d0d25",
+        "line_count": 10,
+        "head_line": "const std::map<uint32_t, BluetoothSocketStub::SocketStubFuncPerm> BluetoothSocketStub::memberFuncMap_ = {",
+        "locked_file_lines": 219,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "36-45"
+      }
+    ],
+    "F-GAP-SOCK-QUOTA": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 315,
+        "line_end": 331,
+        "snippet_sha256": "2a9d1ad21340d1726c077cc92cbbdbaa1e44708a4060358c300417de8901f0c9",
+        "line_count": 17,
+        "head_line": "int BluetoothSocketServer::RegisterClientObserver(const BluetoothRawAddress &addr, const bluetooth::Uuid uuid,",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "315-331"
+      }
+    ],
+    "F-GAP-SOCK-DEREG": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 333,
+        "line_end": 352,
+        "snippet_sha256": "5715c387582b8239c51810f8f4d5143bb158cb9f63e3f71bd145761e90d14dd2",
+        "line_count": 20,
+        "head_line": "int BluetoothSocketServer::DeregisterClientObserver(const BluetoothRawAddress &addr, const bluetooth::Uuid uuid,",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "333-352"
+      }
+    ],
+    "F-GAP-SOCK-LISTEN-FD": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 271,
+        "line_end": 291,
+        "snippet_sha256": "8075403896105b6f3dbe9a272146fbfd8c4982652b1048d84957498537d90c14",
+        "line_count": 21,
+        "head_line": "int BluetoothSocketServer::Listen(ListenSocketParam &param, int &fd)",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "271-291"
+      }
+    ],
+    "J-SOCK-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "line_start": 42,
+        "line_end": 42,
+        "snippet_sha256": "697d407f9bea8d6a4b0726ec55eb3b8bcde57671d823d9924bf9738af36f00dd",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(REGISTER_CLIENT_OBSERVER, RegisterClientObserverInner, nullptr)},",
+        "locked_file_lines": 219,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "42-42"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 315,
+        "line_end": 331,
+        "snippet_sha256": "2a9d1ad21340d1726c077cc92cbbdbaa1e44708a4060358c300417de8901f0c9",
+        "line_count": 17,
+        "head_line": "int BluetoothSocketServer::RegisterClientObserver(const BluetoothRawAddress &addr, const bluetooth::Uuid uuid,",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "315-331"
+      }
+    ],
+    "J-SOCK-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_socket_stub.cpp",
+        "line_start": 43,
+        "line_end": 43,
+        "snippet_sha256": "dfd4fdfe5475dbcc95a8061a2aff549077713737dd40c3fc58b792ea24c35b1b",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(DEREGISTER_CLIENT_OBSERVER, DeregisterClientObserverInner, nullptr)},",
+        "locked_file_lines": 219,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "43-43"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 333,
+        "line_end": 352,
+        "snippet_sha256": "5715c387582b8239c51810f8f4d5143bb158cb9f63e3f71bd145761e90d14dd2",
+        "line_count": 20,
+        "head_line": "int BluetoothSocketServer::DeregisterClientObserver(const BluetoothRawAddress &addr, const bluetooth::Uuid uuid,",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "333-352"
+      }
+    ],
+    "J-SOCK-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_socket_server.cpp",
+        "line_start": 271,
+        "line_end": 291,
+        "snippet_sha256": "8075403896105b6f3dbe9a272146fbfd8c4982652b1048d84957498537d90c14",
+        "line_count": 21,
+        "head_line": "int BluetoothSocketServer::Listen(ListenSocketParam &param, int &fd)",
+        "locked_file_lines": 364,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "271-291"
+      }
+    ],
+    "F-HFPHF-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "line_start": 40,
+        "line_end": 43,
+        "snippet_sha256": "b6fa368c40bb95646b50d9cb3ef401fd11da89b9492d4bbd17d1a45cd4d35d04",
+        "line_count": 4,
+        "head_line": "    {STUB_FUNC(BT_HFP_HF_GET_DEVICES_BY_STATES, GetDevicesByStatesInner, nullptr)},",
+        "locked_file_lines": 503,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "40-43"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "line_start": 76,
+        "line_end": 77,
+        "snippet_sha256": "8ed311b894b07c7cbe16490c9829d728f6fbf82783abdbe08c9e083113258654",
+        "line_count": 2,
+        "head_line": "    {STUB_FUNC(BT_HFP_HF_REGISTER_OBSERVER, RegisterObserverInner, nullptr)},",
+        "locked_file_lines": 503,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "76-77"
+      }
+    ],
+    "F-GAP-HFPHF-CMD-PERM": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "line_start": 303,
+        "line_end": 362,
+        "snippet_sha256": "9feefae382034a50db85d57d82a6d32764ee0406f72f63da1742893700714333",
+        "line_count": 60,
+        "head_line": "int BluetoothHfpHfServer::GetDevicesByStates(const std::vector<int> &states,",
+        "locked_file_lines": 641,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "303-362"
+      }
+    ],
+    "F-GAP-HFPHF-OBS-PERM": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "line_start": 186,
+        "line_end": 213,
+        "snippet_sha256": "21b7ee031028a17ce8f9b61832f322d3a57714bd3f13e88946e5ec8e23d1cd51",
+        "line_count": 28,
+        "head_line": "    void OnOperatorSelectionChanged(const RawAddress& device, const std::string& name) override",
+        "locked_file_lines": 641,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "186-213"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "line_start": 420,
+        "line_end": 445,
+        "snippet_sha256": "a97ce8e8321ff66af8c23288dd70c681c4a8d4f80c2014a025741c81903718c5",
+        "line_count": 26,
+        "head_line": "int BluetoothHfpHfServer::GetCurrentCallList(const BluetoothRawAddress &device,",
+        "locked_file_lines": 641,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "420-445"
+      }
+    ],
+    "J-HFPHF-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "line_start": 40,
+        "line_end": 43,
+        "snippet_sha256": "b6fa368c40bb95646b50d9cb3ef401fd11da89b9492d4bbd17d1a45cd4d35d04",
+        "line_count": 4,
+        "head_line": "    {STUB_FUNC(BT_HFP_HF_GET_DEVICES_BY_STATES, GetDevicesByStatesInner, nullptr)},",
+        "locked_file_lines": 503,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "40-43"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "line_start": 76,
+        "line_end": 76,
+        "snippet_sha256": "38b8a5be64569c673c985a70f82ec13c566a826768521024e8b2e2a54700a78f",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(BT_HFP_HF_REGISTER_OBSERVER, RegisterObserverInner, nullptr)},",
+        "locked_file_lines": 503,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "76-76"
+      },
+      {
+        "anchor_idx": 2,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "line_start": 303,
+        "line_end": 362,
+        "snippet_sha256": "9feefae382034a50db85d57d82a6d32764ee0406f72f63da1742893700714333",
+        "line_count": 60,
+        "head_line": "int BluetoothHfpHfServer::GetDevicesByStates(const std::vector<int> &states,",
+        "locked_file_lines": 641,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "303-362"
+      }
+    ],
+    "J-HFPHF-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hfp_hf_stub.cpp",
+        "line_start": 77,
+        "line_end": 77,
+        "snippet_sha256": "b8ceac9533b87ca4ddb623e694e5fcb9a863a2f0a5d7b42af1c51ea6192929e7",
+        "line_count": 1,
+        "head_line": "    {STUB_FUNC(BT_HFP_HF_DEREGISTER_OBSERVER, DeregisterObserverInner, nullptr)},",
+        "locked_file_lines": 503,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "77-77"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hfp_hf_server.cpp",
+        "line_start": 186,
+        "line_end": 213,
+        "snippet_sha256": "21b7ee031028a17ce8f9b61832f322d3a57714bd3f13e88946e5ec8e23d1cd51",
+        "line_count": 28,
+        "head_line": "    void OnOperatorSelectionChanged(const RawAddress& device, const std::string& name) override",
+        "locked_file_lines": 641,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "186-213"
+      }
+    ],
+    "F-HID-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "line_start": 39,
+        "line_end": 42,
+        "snippet_sha256": "b5aaa42faf17524f7227660de7880b96e439e21ef45b26edc86536b9e772f519",
+        "line_count": 4,
+        "head_line": "    {STUB_FUNC(COMMAND_CONNECT, ConnectInner,",
+        "locked_file_lines": 292,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "39-42"
+      }
+    ],
+    "F-HID-02": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "line_start": 45,
+        "line_end": 48,
+        "snippet_sha256": "4fd0519f7121a6d57664479a047ec0e9aac00331e50a52261ee3f16dd7281e3e",
+        "line_count": 4,
+        "head_line": "    {STUB_FUNC(COMMAND_GET_DEVICES_BY_STATES, GetDevicesByStatesInner,",
+        "locked_file_lines": 292,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "45-48"
+      }
+    ],
+    "F-HID-03": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "line_start": 159,
+        "line_end": 176,
+        "snippet_sha256": "49f961fa98faf89fc07788e4cf215b7673ff7807b760e625e51d7678fa71972b",
+        "line_count": 18,
+        "head_line": "ErrCode BluetoothHidHostServer::RegisterObserver(const sptr<IBluetoothHidHostObserver> observer)",
+        "locked_file_lines": 350,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "159-176"
+      }
+    ],
+    "F-GAP-HID-API9-PERM": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "line_start": 97,
+        "line_end": 115,
+        "snippet_sha256": "7cae6e83c745dac414be36bc0792b7ed8d8a98f2a854e05b4465721bde86b17d",
+        "line_count": 19,
+        "head_line": "    void OnConnectionStateChanged(const RawAddress &device, int state, int cause) override",
+        "locked_file_lines": 350,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "97-115"
+      }
+    ],
+    "J-HID-01": [
+      {
+        "anchor_idx": 0,
+        "raw_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "rel_path": "services/bluetooth/ipc/src/bluetooth_hid_host_stub.cpp",
+        "line_start": 45,
+        "line_end": 46,
+        "snippet_sha256": "d512f224303c34aab8100f630038adbddc2697b0087f992198291988e07f4576",
+        "line_count": 2,
+        "head_line": "    {STUB_FUNC(COMMAND_GET_DEVICES_BY_STATES, GetDevicesByStatesInner,",
+        "locked_file_lines": 292,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "45-46"
+      },
+      {
+        "anchor_idx": 1,
+        "raw_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "rel_path": "services/bluetooth/server/src/bluetooth_hid_host_server.cpp",
+        "line_start": 97,
+        "line_end": 115,
+        "snippet_sha256": "7cae6e83c745dac414be36bc0792b7ed8d8a98f2a854e05b4465721bde86b17d",
+        "line_count": 19,
+        "head_line": "    void OnConnectionStateChanged(const RawAddress &device, int state, int cause) override",
+        "locked_file_lines": 350,
+        "locked_at": "2026-12-29T14:07:23+0800",
+        "actual_range": "97-115"
+      }
+    ]
+  }
+}

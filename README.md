@@ -1,323 +1,128 @@
-# DIG Security Intelligence MCP
+# `rgraph` — 面向代码逻辑漏洞审计的领域推理图谱模块
 
-DIG 给已有的漏洞挖掘 Multi-Agent Harness 增加两套可审计工具：
+`rgraph` 是一个**独立、零外部服务依赖**的业务不变量与领域推理图谱引擎（仅依赖 Python 标准库 `sqlite3` 与 `PyYAML`）。它从源码中自动归纳项目特有的业务规则与跨目录权限契约，在审计 Agent 执行前毫秒级注入因果知识切片，不耦合任何特定审计框架（通过一条 CLI 命令或 3 行 Python 即可接入任意 Agent）。
 
-- **Security Code MCP**：基于 Docker Joern 的受控静态代码查询
-- **Document Knowledge MCP**：PDF / Markdown / HTML / URL 的分层文档检索
+---
 
-DIG **不规定**模型、Planner、Agent 数量或调度框架。Harness 只需动态获取工具 Schema，并把模型选择的调用转发给 Gateway。
+## 一、解决什么问题
 
-当前发行版本：
+大模型和传统扫描器擅长发现内存越界、命令注入等通用漏洞，但在挖掘**业务逻辑漏洞**时效果普遍不佳：
 
-| 包 | 版本 | 角色 |
-|---|---:|---|
-| `dig-mcp-gateway` | **2.1.0** | Harness 侧 SDK：准备索引、启动两个 MCP、组合工具、管理 run 与审计 |
-| `dig-security-code-mcp` | **2.1.0** | 9 个受控 Joern 代码工具 |
-| `dig-document-knowledge-mcp` | **1.3.1** | 3 个分层文档工具；Okapi BM25 |
+- **缺乏业务判定标准（导致漏报）**：业务逻辑漏洞语法正确、无危险函数，仅在某条低权限可达路径上漏掉了业务约束（如“报销审批人不得等于申请人”、或跨进程接口未校验对象 ID 归属）。
+- **缺乏跨目录视野（导致误报与轮次耗尽）**：入口鉴权、业务处理与底层兜底常分散在不同目录，Agent 仅看局部文件，要么盲目翻找耗尽轮次，要么把已被异目录门禁拦截的安全函数误报为漏洞。
 
-三个包都要求 **Python 3.10+**。
+`rgraph` 在代码审计前为 Agent 按需切出当前模块专属的**业务不变量与跨层防御因果子图**，同时解决逻辑漏洞漏报与跨文件误报问题。
 
-## 快速开始
+---
 
-### 前置条件
+## 二、核心原理（Reasoning DAG）
 
-- Python 3.10+（当前验证环境是 3.11）
-- Docker CLI 可用。Security Code MCP 用 digest 固定的 Joern 镜像建 CPG，不需要额外虚拟机
-- 目标代码必须是 **干净的 Git 仓库**；生产调查请固定完整 commit
-- Joern 当前只索引 **C/C++** 源文件（`.c/.cc/.cpp/.cxx/.h/.hpp` 等）
-- 至少提供一份本地 PDF/Markdown/HTML、目录，或受控 HTTP(S) URL
+核心数据结构是一张**有向无环的逻辑推理图（Reasoning DAG）**：
 
-### 从已构建 wheel 安装
+- **节点（Node）—— 带源码行号锚点的结构化命题**：
+  - **`F-*` 事实节点（Fact）**：记录源码或平台客观事实，包括**架构与入口事实**、已落实的**良性安全守卫（`benign_guard`，阻断误报）**、以及横向对比发现的**待证缺口（`code-gap`）**。
+  - **`J-*` 推论节点（Judgment）**：由上游事实推导出的**归纳型业务不变量**或**演绎型风险结论**（另支持 `Q-*` 待查疑问、`D-*` 人工裁决辅助节点）。
+- **边（Edge / `deps`）——「前提 $\rightarrow$ 结论」逻辑依赖**：
+  1. **上下文前提打包**：命中某条推论时，顺着 `deps` 逆向把它的全部上游前提一并召回，避免像传统向量检索（RAG）那样断章取义；
+  2. **代码变更失效传递**：上游事实关联的源码发生变动（`stale`）时，沿边自动标记下游推论待复核。
+- **多层跨仓继承（`L0 → L1 → L2`）**：
+  拆分为 **`L0` 通用安全公理层**（跨语言复用） $\rightarrow$ **`L1` 平台框架层**（同生态跨仓复用，如 OpenHarmony `TF_ASYNC` 异步调用下 `CallingPid == 0`） $\rightarrow$ **`L2` 仓库业务专属层**（单仓隔离维护）。编译期按 `extends` 静态合并校验为单文件 `rgraph.sqlite3`。
 
-wheel 构建后出现在 `dist/`。当前版本的 `dist/*.whl` 是已经发布的成品。
+---
 
-```bash
-python -m pip install --find-links dist \
-  "dig-mcp-gateway[mcp]==2.1.0" \
-  "dig-security-code-mcp==2.1.0" \
-  "dig-document-knowledge-mcp==1.3.1"
-```
+## 三、标准工作流：建图、用图、维护图
 
-验证：
+### 1. 自动建图
+静态探针扫描入口并按业务模块划分子域（也可挂载 `probes/*.probe.yaml` 声明代码外的业务红线） $\rightarrow$ LLM 横向对比同子域兄弟函数，抽取 `F-*` 守卫/缺口并推导 `J-*` 业务不变量连边 $\rightarrow$ 硬核验磁盘文件路径与行号真实性、校验全局 DAG 无环后编译为 `rgraph.sqlite3`。
 
-```bash
-python -c "import dig_mcp_gateway, security_code_mcp, document_knowledge_mcp as d; print(dig_mcp_gateway.__version__, security_code_mcp.__version__, d.__version__)"
-```
+> **对应命令**：`rgraph init --mine`、`rgraph build-db`
 
-应输出：
+### 2. 分阶段用图
+不在审计中途让 Agent 调工具盲搜，而是在流水线阶段启动前 `<5ms` 确定性导出子图注入首轮 Prompt：提取待审文件符号查 SQLite 倒排表与 `FTS5` 索引 $\rightarrow$ 按阶段偏置打分（`hunt` 挖洞置顶业务不变量与待证缺口，`validate` 验真置顶良性安全守卫） $\rightarrow$ 在字符预算（如 `12,000` 字符）内贪心打包高分节点及其全部上游前提闭包。
 
-```text
-2.1.0 2.1.0 1.3.1
-```
+> **对应命令**：`rgraph slice --stage <hunt|validate> --file ...`
 
-### 从源码做开发安装
+### 3. 持续维护图
+- **源码漂移检测**：比对事实节点绑定的代码片段 `SHA-256` 指纹，代码改版后自动定位行号平移或标记失效（`stale`）节点及下游推论。
+- **审计回流与可视化签批**：可选导入外部审计结果（通用 JSON / `SARIF` / `TheHive`）提炼候选补丁，通过在线可视化工作台免 YAML 人工一键签批合入。
 
-只改 MCP / Gateway 时，在仓库根目录：
+> **对应命令**：`rgraph check-drift`、`rgraph distill`、`rgraph serve`
 
-```bash
-python -m pip install -e "./packages/dig-mcp-gateway[mcp]"
-python -m pip install -e ./packages/dig-security-code-mcp
-python -m pip install -e ./packages/dig-document-knowledge-mcp
-```
+---
 
-不要 `pip install .`。根包会把 `src/` 下冻结的旧管线一并装进去。
+## 四、3 行 Python 代码接入任意自研 Agent（零框架耦合）
 
-### 准备知识源
-
-复制示例配置：
-
-```bash
-cp configs/knowledge-sources.example.yaml configs/knowledge-sources.yaml
-```
-
-`configs/knowledge-sources.yaml` 已被 gitignore，用来放本机路径。相对路径以 YAML 所在目录为基准。仓库自带一份示例文档：`examples/knowledge/sample-security-notes.md`。
-
-### 接到自己的 Harness
+你不需要使用任何特定审计框架，在自己的脚本里直接调用 `open_graph_store` 即可拿到拼入 Prompt 的 Markdown 知识文本：
 
 ```python
-from pathlib import Path
-from dig_mcp_gateway import SecurityIntelligenceConfig, SecurityIntelligenceSession
+from rgraph import open_graph_store
 
-def run_security_agent(agent, *, repository: Path, run_id: str):
-    config = SecurityIntelligenceConfig(
-        repository_root=repository,
-        expected_commit="<FULL_GIT_COMMIT>",
-        workspace_root=Path("./dig-runs"),
-        document_config_path=Path("configs/knowledge-sources.yaml"),
-        run_id=run_id,
-        code_tool_budget=20,
-        document_tool_budget=12,
-    )
-
-    with SecurityIntelligenceSession(config) as tools:
-        definitions = tools.list_tools()
-        return agent.run(
-            tool_definitions=definitions,
-            call_tool=tools.call_tool,
-        )
+store = open_graph_store("graphs/ohos_graphic2d/rgraph.sqlite3")
+res = store.retrieve_ranked_slice(
+    "target",
+    stage="hunt",                                         # 可选: "hunt"(挖洞) | "validate"(验真去误报) | "trace"(追链路)
+    file_paths=["rs_client_to_service_connection_stub.cpp"],
+    query="检查 SET_DUAL_SCREEN_STATE 分支是否校验调用方权限", # 当前任务描述或关注的函数/行号
+    max_nodes=15,
+    max_chars=6000,
+)
+print(res["markdown"])  # 直接将这段带完整因果前提的 Markdown 拼入你的 Agent Prompt 即可
 ```
 
-核心契约只有：
+---
 
-```python
-definitions = tools.list_tools()       # name / description / input_schema
-result = tools.call_tool(name, args)   # 规范化 MCP 结果
-tools.close()                          # with 语句会自动调用
-```
-
-无模型冒烟（不产生 LLM 费用）：
-
-```bash
-python examples/harness_with_security_intelligence_session.py \
-  --repository-root /path/to/target-repo \
-  --expected-commit <FULL_GIT_COMMIT> \
-  --workspace-root ./dig-runs \
-  --document-config configs/knowledge-sources.yaml \
-  --run-id harness-smoke-001
-```
-
-完整示例见 [`examples/harness_with_security_intelligence_session.py`](examples/harness_with_security_intelligence_session.py)。
-
-### Multi-Agent 规则
-
-- 一个调查 run 独占一个 `SecurityIntelligenceSession`、`run_id` 和工具预算
-- 多个 Agent 可以共享同一个 `workspace_root`，复用不可变 Joern / 文档索引
-- 第一次为新 commit 建索引时由 Harness 串行预热，之后再并行
-- 不要让多个线程并发共享同一个 Session / stdio 连接
-- 模型策略、任务分解、Agent 通信和最终结论仍由外部 Harness 负责
-
-DIG Gateway 和两个 MCP **不会调用 LLM，也不会加载仓库 `.env`**。模型密钥留在 Harness。Session 默认用最小环境白名单启动子进程，排除 `OPENAI_API_KEY` 等。
-
-## Agent 可获得的工具
-
-一共 **12** 个工具。Harness 应始终用 `list_tools()` 的动态 Schema，不要在自己的代码里复制参数表。
-
-Document Knowledge MCP：
-
-| 工具 | 作用 |
-|---|---|
-| `search_documents` | Okapi BM25 检索章节 preview，返回可审计排名分项 |
-| `read_document_section` | 按 `section_id` 分页读取父章节 |
-| `get_document_outline` | 读取文档章节树 |
-
-Security Code MCP：
-
-| 工具 | 作用 |
-|---|---|
-| `find_symbols` | 按模式查找符号 |
-| `read_symbol` | 读取单个符号完整函数体 |
-| `read_source_file` | 按路径分页读源文件 |
-| `get_call_graph` | 有界 N 跳调用图 |
-| `get_control_flow` | 函数控制流 |
-| `get_data_flow` | 受控 source-to-sink 数据流 |
-| `discover_sinks` | 从入口方法枚举可达危险 sink |
-| `get_evidence` | 按 evidence ID 回读 |
-| `get_index_manifest` | commit、语言、文件和 provider 信息 |
-
-工具结果形状：
-
-```json
-{
-  "ok": true,
-  "tool": "search_documents",
-  "result": { "evidence": [] },
-  "error": null
-}
-```
-
-参数错误或预算耗尽返回 `ok=false`。MCP 启动、超时或协议问题抛 `ToolGatewayError`。
-
-## 运行输出
-
-由 Harness 的 `workspace_root` 决定：
+## 五、标准工程目录结构
 
 ```text
-dig-runs/
-├── code-indexes/                 可复用 Joern CPG
-├── document-indexes/            可复用文档索引
-├── operational-runbooks/        candidate/verified/active/retired
-└── runs/<run-id>/
-    ├── session.json
-    ├── joern.jsonl
-    ├── security-code-mcp.jsonl
-    ├── document-knowledge-mcp.jsonl
-    └── operational-memory.jsonl
+rgraph-project/
+├── README.md                         # 项目原理、工作流设计原因与快速上手指南
+├── pyproject.toml                    # 独立打包配置（pip install -e . 即装即用，仅依赖 PyYAML）
+├── rgraph/                           # 核心 Python 引擎包
+│   ├── store.py / sqlite_store.py    # L0->L1->L2 三层继承加载器与单文件 SQLite 存储引擎
+│   ├── retrieval.py                  # 按代码符号/行号打分与带前提打包的知识切片器
+│   ├── scaffold.py                   # 陌生代码仓 30 秒一键开荒脚手架 (rgraph init)
+│   ├── drift.py                      # 目标代码改版后的锚点漂移检测与行号自动重定位
+│   ├── workbench.py / review.py      # 免看 YAML 的网页因果白板与人工点选签批服务
+│   ├── distill.py / events.py        # 可选的审计反馈提炼器与通用事件/SARIF 导入适配器
+│   └── scanner/                      # 插件化静态探针（内置 C++/Java/Go 探针 + 20 行 YAML 自定义规则探针）
+├── graphs/                           # 分层领域知识图谱与编译好的单文件 SQLite 库
+│   ├── common/                       # 跨仓库复用的 L0 通用安全公理与 L1 OpenHarmony SA 平台底座
+│   ├── ohos_bluetooth/               # 实例 1：蓝牙服务知识图谱 (84 节点 + SQLite + 网页白板)
+│   └── ohos_graphic2d/               # 实例 2：2D 图形服务知识图谱 (36 节点 + SQLite + 网页白板)
+├── probes/                           # 自定义外部业务规则探针示例（如报销审批申请人≠审批人规则）
+├── docs/                             # 详细架构设计说明书 (v2.0) 与双仓库多轮 A/B 对照实验报告
+└── tests/                            # 独立自动化单元测试套件 (13 项全链路单测)
 ```
 
-哈希链 JSONL 是审计真源。
+---
 
-## 如何安全发布 wheel
+## 六、命令行速查
 
-正式产物只来自 `packages/` 的三个独立发行源，由 `src/` 白名单同步而来。不要对仓库根目录执行 `python -m build` / `python setup.py sdist`。
-
-### 1. 改版本，不要覆盖已发布文件
-
-- 分别改：
-- `packages/dig-mcp-gateway/pyproject.toml` 与 `src/dig_mcp_gateway/version.py`
-- `packages/dig-security-code-mcp/pyproject.toml` 与 `src/security_code_mcp/__init__.py`
-- `packages/dig-document-knowledge-mcp/pyproject.toml` 与 `src/document_knowledge_mcp/__init__.py`
-
-`scripts/build_release_units.py` **拒绝覆盖同版本 wheel**。已经发布过的版本必须 bump SemVer。
-
-协议规则：
-
-- PATCH：实现修复，不改公开 API / 线协议
-- MINOR：向后兼容的新工具或可选字段
-- MAJOR：删改工具名、必填参数、证据语义
-
-两个 MCP 依赖 `dig-mcp-gateway>=1.0.0,<2.0.0`。已冻结的 `src/dig_mcp_gateway/contracts/v1.0.json` 发布后不可改写。
-
-### 2. 同步发行源并构建
+### 1. 安装与自动建图
 
 ```bash
-python scripts/freeze_mcp_protocol.py          # 只检查，不要随意 --write
-python scripts/sync_release_units.py --write  # src/ -> packages/*/src
-python scripts/sync_release_units.py         # 确认无漂移
-python scripts/build_release_units.py        # 写出 dist/*.whl
+pip install -e .
+rgraph init --repo /path/to/repo --out-dir graphs/my_repo --mine
 ```
 
-构建会失败，如果：
-
-- 已发布协议清单被改写或当前 schema 漂移
-- `packages/` 与 `src/` 白名单不一致
-- `dist/` 里已有同版本 wheel
-- 冻结旧模块（OpenAnt、Knowledge Card/RAG 等）漏进 wheel
-
-### 3. 发布前自检
-
-在干净虚拟环境里安装刚打出的三个 wheel，确认版本号，再跑无模型 smoke。记录 SHA-256：
+### 2. 导出阶段知识切片
 
 ```bash
-python -c "import hashlib, pathlib; p=pathlib.Path('dist');
-[print(hashlib.sha256(f.read_bytes()).hexdigest(), f.name) for f in sorted(p.glob('*.whl'))]"
+rgraph slice --db graphs/my_repo/rgraph.sqlite3 --stage hunt --file src/service.cpp --query "目标函数权限校验"
 ```
 
-当前工作区已构建的当前版本：
+### 3. 启动可视化工作台
 
-| Wheel | SHA-256 |
-|---|---|
-| `dig_mcp_gateway-2.1.0-py3-none-any.whl` | `9f7a4019c97952682bdc32e9ce90f256ad0d393e7725b6a0d0bef4f623d95069` |
-| `dig_security_code_mcp-2.1.0-py3-none-any.whl` | `a3e9d680f8559a16bd5a5b60a458f639b209846effd9b2e4e0157e72cb4546bb` |
-| `dig_document_knowledge_mcp-1.3.1-py3-none-any.whl` | `7ab626ec5cbb4897ef8900732627b82a7f9f039684ccc54e1e200aabdef56120` |
-
-把 wheel 挂到 GitHub（`dist/*.whl` 已允许跟踪）。不要把 `.env`、本机路径、内部笔记打进包。三个包目前也 **没有上传公共 PyPI**；若以后用 twine，先在隔离环境 `twine check dist/<new>.whl`，再确认账号和项目名。
-
-## 如何理解仓库、如何改 MCP
-
-### 目录
-
-| 路径 | 是否公开产品 | 含义 |
-|---|---|---|
-| `packages/` | 是 | 三个自包含发行源。改完 `src/` 后必须同步过来再打包 |
-| `src/dig_mcp_gateway` | 是 | Gateway SDK、Session、协议、审计入口 |
-| `src/execution_audit` | 是 | 哈希链 journal 与 Operational Runbook |
-| `src/security_code_mcp` | 是 | Code MCP 服务与 stdio |
-| `src/code_knowledge` | 部分 | 只有白名单文件进入 wheel（Joern、证据契约、source access） |
-| `src/document_knowledge_mcp` | 是 | Document MCP 服务与 stdio |
-| `src/knowledge` | 部分 | 只有白名单文件进入 wheel（BM25、crawler、PDF/YAML 入库） |
-| `configs/` | 是 | 知识源 YAML 示例 |
-| `examples/` | 是 | Harness 适配示例 |
-| `scripts/` | 维护者 | 同步、构建、协议冻结、smoke |
-| `tests/` | 维护者 | 单元 / 协议 / 发行验收 |
-| `docs/`、`总结/`、`trash/`、`.env` | 不进 Git | 本地笔记与归档 |
-
-精确白名单以 [`scripts/sync_release_units.py`](scripts/sync_release_units.py) 的 `RELEASE_FILES` 为准。
-
-### 改某个 MCP 时读什么
-
-只改 **文档工具**（检索、章节、PDF/URL 入库）：
-
-1. `src/document_knowledge_mcp/service.py` — 工具定义与调用
-2. `src/document_knowledge_mcp/stdio.py` — stdio 参数绑定
-3. `src/knowledge/documents.py`、`bm25.py`、`document_sources.py`、`configured_ingestion.py`
-4. `tests/document_knowledge_mcp/`
-
-只改 **代码工具**（Joern 查询、证据、读源码）：
-
-1. `src/security_code_mcp/service.py` — 工具定义
-2. `src/code_knowledge/joern.py` — 索引与查询校验
-3. `src/code_knowledge/joern_scripts/*.sc` — 真正在容器里跑的受控查询
-4. `tests/security_code_mcp/`、`tests/code_knowledge/`
-
-只改 **Harness 接入面**（Session、预算、子进程、审计）：
-
-1. `src/dig_mcp_gateway/session.py`
-2. `src/dig_mcp_gateway/gateway.py`、`protocol.py`
-3. `src/execution_audit/`
-4. `tests/release_units/`
-
-### 推荐修改顺序
-
-1. 在 `src/` 改规范源码，不要手改 `packages/*/src`（同步脚本会覆盖）
-2. 补测试：`python -m pytest tests/security_code_mcp tests/document_knowledge_mcp tests/release_units -q`
-3. 若改了工具 Schema 或结果字段，先看 `src/dig_mcp_gateway/contracts/`。兼容新增才 bump minor 并更新清单；不要改写已发布的 `v1.0.json`
-4. `python scripts/sync_release_units.py --write`
-5. bump 版本后 `python scripts/build_release_units.py`
-
-### 架构
-
-```text
-your multi-agent harness
-        |
-        | list_tools / call_tool
-        v
-SecurityIntelligenceSession (dig-mcp-gateway)
-        |
-        +-- Security Code MCP ------ Docker Joern CPG
-        |
-        +-- Document Knowledge MCP - local hierarchical BM25 index
+```bash
+rgraph serve --yaml graphs/my_repo/rg-repo.yaml --db graphs/my_repo/rgraph.sqlite3 --port 8765
 ```
 
-## 能力边界
+### 4. 代码漂移检测与审计回流
 
-- Joern 只覆盖 C/C++；`code_languages` 只能是 `c`、`cpp` 或两者
-- 目标仓库必须 `git status` 干净，且 `expected_commit` 必须是 **完整 SHA**，与 `HEAD` 完全一致
-- 代码查询始终走共享 Joern worker：每个 run 一个持久容器，run 内所有查询和 Agent 复用它；`docker_context` 默认 `auto`，读取当前 `docker context show`，探测失败则用 `default`
-- worker 容器有兜底回收：Harness 进程死亡（含 CI 取消、强杀）时 worker 通过 stdin EOF 感知并立即停止容器；即使 worker 也被杀，容器内看门狗在心跳停止 `joern_worker_idle_timeout_seconds`（默认 600 秒）后自动退出，由 `--rm` 删除，不会一直占内存
-- 扫描图片型 PDF 不做 OCR
-- 远程 HTTP MCP、多租户鉴权尚未产品化
-- 稳定面就是上面 12 个 MCP 工具；Gateway 不再把 Semgrep/CodeQL/SARIF 当作公开产品 API
+```bash
+rgraph check-drift --yaml graphs/my_repo/rg-repo.yaml --repo /path/to/repo --db graphs/my_repo/rgraph.sqlite3
+rgraph distill --run-json audit_events.jsonl --yaml graphs/my_repo/rg-repo.yaml --db graphs/my_repo/rgraph.sqlite3 --out graphs/my_repo/patch.yaml
+rgraph gc --db graphs/my_repo/rgraph.sqlite3 --repo /path/to/repo
+```
 
-## License
-
-MIT。见 [LICENSE](LICENSE)。
+详细表结构设计、校验规则与 8 仓库对照实验报告请参阅 [docs/设计文档.md](docs/设计文档.md)。

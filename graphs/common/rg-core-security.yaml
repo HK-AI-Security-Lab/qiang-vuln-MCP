@@ -1,0 +1,71 @@
+layer: L0
+inheritable: true
+version: 1
+title: "L0 · 多租户常驻服务通用安全元公理图谱"
+
+scope:
+  decided: "2026-12-29"
+  question: "多客户端共享的常驻服务端程序在权限归属、异步线程身份、资源生命周期与共享容器配额上遵循哪些跨语言通用的安全元公理？"
+  in:
+    - "接口级调用认证与载荷内对象级句柄归属的正交边界"
+    - "异步事件回调线程上下文与请求发起方身份的隔离边界"
+    - "异常早退或客户端终止时的稀缺系统资源对称回收边界"
+    - "非特权调用方共享注册容器的容量配额边界"
+  out:
+    - "特定操作系统或特定业务仓库的具体实现细节"
+
+config:
+  required_fields: [domain, evidence]
+  id_prefix_by_kind: {fact: F, inference: J, decision: D, question: Q}
+  fact_provenance_values: [code-mechanism, ipc-table, container-contract, cross-module-scan, code-gap]
+  inference_derivation_values: [deductive, defeasible]
+  decision_by_values: [human, agent]
+
+nodes:
+  - id: F-CORE-AUTHZ-01
+    domain: ipc-authz
+    kind: fact
+    provenance: code-mechanism
+    title: "多租户服务中接口级访问许可不等同于载荷内业务实例句柄的对象归属权"
+    statement: "在多客户端共享的服务进程中，客户端获准调用某接口仅证明其通过接口级门禁，不证明其合法持有请求载荷内特定业务句柄或实例标识的所有权。"
+    deps: []
+    status: verified
+    basis: textbook
+    evidence: "多租户对象级访问控制公理 (CWE-639 / Broken Object Level Authorization)"
+
+  - id: F-CORE-CTX-01
+    domain: state-thread-ctx
+    kind: fact
+    provenance: code-mechanism
+    title: "异步事件驱动回调线程的线程局部上下文不携带原始外部请求方身份"
+    statement: "在多线程或事件驱动服务中，由底层驱动或工作队列异步触发的回调线程不处于原始客户端请求事务内，其线程局部上下文不代表目标客户端身份。"
+    deps: []
+    status: verified
+    basis: textbook
+    evidence: "异步事件线程与 RPC 事务线程局部存储隔离公理"
+
+  - id: F-CORE-RES-01
+    domain: lifecycle-core
+    kind: fact
+    provenance: code-mechanism
+    title: "常驻服务在请求中途申请稀缺描述符后若遇异常早退或对端死亡未回滚会造成持久泄漏"
+    statement: "常驻服务进程在处理请求中途分配文件描述符或协议栈槽位后，若后续前置校验失败早退或客户端异常终止时未对称释放，资源将在服务存活期内持续泄漏。"
+    deps: []
+    status: verified
+    basis: textbook
+    evidence: "常驻守护进程资源获取与异常分支对称释放公理 (CWE-404 / Improper Resource Shutdown or Release)"
+
+  - id: F-CORE-QUOTA-01
+    domain: parcel-quota
+    kind: fact
+    provenance: container-contract
+    title: "向非特权调用方开放的常驻内存注册容器若无容量上界可被循环注册耗尽内存"
+    statement: "多租户共享常驻服务中，向低权限或零权限调用方开放的观察者与实例注册容器若缺乏全局或单租户容量配额，可被单进程重复调用耗尽内存。"
+    deps: []
+    status: verified
+    basis: textbook
+    evidence: "共享服务容器配额边界公理 (CWE-770 / Allocation of Resources Without Limits)"
+
+changelog:
+  - date: "2026-12-29"
+    change: "抽离跨语言、跨操作系统 100% 可继承的 L0 多租户服务通用安全元公理底座（4 条根公理）。"

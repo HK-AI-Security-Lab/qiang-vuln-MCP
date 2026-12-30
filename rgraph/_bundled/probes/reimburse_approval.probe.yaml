@@ -1,0 +1,38 @@
+# 示例自定义业务不变量 YAML 探针（零 Python 代码扩展）
+# 用法：python -m rgraph init --repo <目标仓> --probe-yaml probes/reimburse_approval.probe.yaml --extends core
+probe_id: reimburse-approval-sod
+title: "财务报销审批职责分离 (SoD) 业务不变量探针"
+description: "自动识别报销/工单审批接口中已实施『申请人!=审批人』互斥校验的良性守卫与漏检的自申自批风险缺口"
+recommended_extends: core
+default_domain: approval-sod
+languages: [python, java, go]
+file_globs: ["**/*.py", "**/*.java", "**/*.go"]
+detect_any_globs: ["*reimburs*", "*approv*", "*expense*"]
+
+rules:
+  - id: sod-self-approval-guard
+    kind: guard
+    domain: approval-sod
+    match_regex: "(?:def|func|public\\s+\\S+)\\s+([A-Za-z0-9_]*[Aa]pprove[A-Za-z0-9_]*)\\s*\\("
+    window_lines: 24
+    must_contain_any:
+      - "applicant_id != approver_id"
+      - "applicantId != approverId"
+      - "!applicantId.equals(approverId)"
+      - "check_not_self_approve"
+    title: "审批接口 {symbol} 已强制核验申请人与审批人互斥"
+    statement: "{basename} 中的审批接口 {symbol} 在变更单据审批状态前已强制核对申请人与审批人身份不得相同。"
+
+  - id: sod-self-approval-gap
+    kind: gap
+    domain: approval-sod
+    attack_class: business_logic
+    match_regex: "(?:def|func|public\\s+\\S+)\\s+([A-Za-z0-9_]*[Aa]pprove[A-Za-z0-9_]*)\\s*\\("
+    window_lines: 24
+    must_not_contain_any:
+      - "applicant_id != approver_id"
+      - "applicantId != approverId"
+      - "!applicantId.equals(approverId)"
+      - "check_not_self_approve"
+    title: "审批接口 {symbol} 未检索到申请人与审批人职责分离校验"
+    statement: "{basename} 中的审批接口 {symbol} 执行审批状态流转时未见申请人与审批人互斥比对，需核实是否存在自申自批缺陷。"
